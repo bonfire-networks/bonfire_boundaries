@@ -4,7 +4,7 @@ defmodule Bonfire.Boundaries.Scaffold.DuplicateStereotypeCirclesDataMigration do
 
   `Circles.get_or_create_stereotype_circle/2` reads, finds none and creates, and nothing keeps the pair of caretaker and stereotype unique, so two jobs for the same new caretaker (a remote instance's `Peer`, a group) each made a circle. The caretaker then had two, and every later call returned `{:error, "Unexpected number of stereotypes"}`.
 
-  Keeps the earliest circle of each caretaker and stereotype, adds the members of the others to it, and deletes the others (their rows go with their pointer).
+  Keeps the earliest circle of each caretaker and stereotype, adds the members of the others to it, and deletes the others (their rows go with their pointer). Only circles: a user's custom ACLs share a caretaker and a stereotype too, and deleting one deletes its grants.
 
   Safe to re-run: once merged, `base_query/0` picks up nothing.
   """
@@ -16,21 +16,26 @@ defmodule Bonfire.Boundaries.Scaffold.DuplicateStereotypeCirclesDataMigration do
 
   # `migrate/2` takes the repo it acts on from its opts, not from `repo()`: `use DataMigration` imports `Ecto.Migration`'s, which needs the migration's own process, and this runs in the runner's task when async
   alias Bonfire.Common.Repo
+  alias Bonfire.Data.AccessControl.Circle
   alias Bonfire.Data.AccessControl.Encircle
   alias Bonfire.Data.AccessControl.Stereotyped
   alias Bonfire.Data.Identity.Caretaker
 
   @impl DataMigration
   def base_query do
-    # the circles that have an earlier one of the same caretaker and stereotype
+    # the circles that have an earlier one of the same caretaker and stereotype; only circles, because other rows with a caretaker and a stereotype (eg. each object's custom ACL) are not duplicates of each other
     from(c in Caretaker,
       as: :caretaker,
+      join: ci in Circle,
+      on: ci.id == c.id,
       join: s in Stereotyped,
       as: :stereotyped,
       on: s.id == c.id,
       where:
         exists(
           from(c2 in Caretaker,
+            join: ci2 in Circle,
+            on: ci2.id == c2.id,
             join: s2 in Stereotyped,
             on: s2.id == c2.id,
             where:
@@ -100,6 +105,8 @@ defmodule Bonfire.Boundaries.Scaffold.DuplicateStereotypeCirclesDataMigration do
   defp caretaker_and_stereotype(circle_id, repo) do
     repo.one(
       from(c in Caretaker,
+        join: ci in Circle,
+        on: ci.id == c.id,
         join: s in Stereotyped,
         on: s.id == c.id,
         where: c.id == ^circle_id,
@@ -111,6 +118,8 @@ defmodule Bonfire.Boundaries.Scaffold.DuplicateStereotypeCirclesDataMigration do
   defp earliest_circle(caretaker_id, stereotype_id, repo) do
     repo.one(
       from(c in Caretaker,
+        join: ci in Circle,
+        on: ci.id == c.id,
         join: s in Stereotyped,
         on: s.id == c.id,
         where: c.caretaker_id == ^caretaker_id and s.stereotype_id == ^stereotype_id,
