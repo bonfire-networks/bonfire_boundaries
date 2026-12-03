@@ -12,7 +12,6 @@ defmodule Bonfire.Boundaries.Debug do
   alias Bonfire.Boundaries
   alias Bonfire.Boundaries.Verbs
 
-  alias Bonfire.Common.Utils
   alias Bonfire.Boundaries.Acls
   alias Bonfire.Boundaries.Circles
 

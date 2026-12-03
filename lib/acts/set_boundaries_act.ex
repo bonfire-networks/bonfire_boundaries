@@ -7,7 +7,6 @@ defmodule Bonfire.Boundaries.Acts.SetBoundaries do
   alias Ecto.Changeset
   import Epics
   use Arrows
-  require Untangle
 
   def run(epic, act) do
     on = Keyword.get(act.options, :on, :post)

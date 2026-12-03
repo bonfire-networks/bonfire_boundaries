@@ -13,18 +13,11 @@ defmodule Bonfire.Boundaries.Presets do
   use Bonfire.Common.Localise
   use Bonfire.Common.E
   import Untangle
-  alias Bonfire.Boundaries.Circles
   alias Bonfire.Data.AccessControl.Acl
-  alias Bonfire.Data.Identity.Caretaker
-  alias Bonfire.Boundaries.Summary
-  alias Bonfire.Boundaries.Verbs
   alias Bonfire.Boundaries.Acls
   alias Bonfire.Boundaries.Controlleds
   alias Bonfire.Boundaries.Roles
-  alias Bonfire.Boundaries.Queries
   alias Needle
-  alias Bonfire.Data.AccessControl.Stereotyped
-  alias Needle.Pointer
 
   @doc "The general preset slugs offered when choosing who can see a post, in display order."
   def preset_order,
@@ -596,11 +589,15 @@ defmodule Bonfire.Boundaries.Presets do
   end
 
   defp detect_circle_participation(group) do
+    scaffold_groups = maybe_module(Bonfire.Boundaries.Scaffold.Groups)
+
     cond do
-      circle_contributes?(group, Bonfire.Boundaries.Scaffold.Groups.members_circle(group)) ->
+      scaffold_groups &&
+          circle_contributes?(group, scaffold_groups.members_circle(group)) ->
         "group_members"
 
-      circle_contributes?(group, Bonfire.Boundaries.Scaffold.Groups.moderators_circle(group)) ->
+      scaffold_groups &&
+          circle_contributes?(group, scaffold_groups.moderators_circle(group)) ->
         "moderators"
 
       true ->

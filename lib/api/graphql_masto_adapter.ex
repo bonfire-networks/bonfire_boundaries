@@ -186,10 +186,13 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
 
     @doc "The Mastodon Relationship of `user` to `target_id`, read through GraphQL; `notifying?` is the caller's to know (bells live in `bonfire_notify`)."
     def read_relationship(user, target_id, notifying? \\ false) do
-      case Absinthe.run(@relationship_query, Bonfire.API.GraphQL.Schema,
-             variables: %{"id" => user.id, "target" => target_id},
-             context: Bonfire.API.GraphQL.Schema.context(%{current_user: user})
-           ) do
+      schema = maybe_module(Bonfire.API.GraphQL.Schema)
+
+      case schema &&
+             Absinthe.run(@relationship_query, schema,
+               variables: %{"id" => user.id, "target" => target_id},
+               context: schema.context(%{current_user: user})
+             ) do
         {:ok, %{data: %{"user" => %{"relationship" => relationship}}}}
         when is_map(relationship) ->
           {:ok,

@@ -35,7 +35,6 @@ defmodule Bonfire.Boundaries.Acls do
   alias Bonfire.Boundaries.VerbGrants
   alias Ecto.Changeset
   alias Needle.Changesets
-  alias Needle.ULID
 
   @doc """
   Returns a list of stereotype IDs to exclude from queries.

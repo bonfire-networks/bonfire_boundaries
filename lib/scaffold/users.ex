@@ -9,10 +9,8 @@ defmodule Bonfire.Boundaries.Scaffold.Users do
   alias Bonfire.Boundaries.Scaffold.Users.PreparedBoundaries
   alias Bonfire.Boundaries
   alias Bonfire.Boundaries.Acls
-  alias Bonfire.Boundaries.Circles
   alias Bonfire.Boundaries.Grants
   alias Bonfire.Data.AccessControl.Stereotyped
-  alias Bonfire.Boundaries.Verbs
 
   alias Bonfire.Data.AccessControl.Acl
   alias Bonfire.Data.AccessControl.Controlled
@@ -20,7 +18,6 @@ defmodule Bonfire.Boundaries.Scaffold.Users do
   alias Bonfire.Data.AccessControl.Grant
 
   alias Bonfire.Data.Identity.Named
-  alias Needle.ULID
 
   @doc """
   Creates the default boundaries setup for a newly-created user.
@@ -185,7 +182,7 @@ defmodule Bonfire.Boundaries.Scaffold.Users do
     repo().insert_all_or_ignore(Acl, Enum.map(acls, &Map.take(&1, [:id])))
   end
 
-  defp insert_circles(user, circles) do
+  defp insert_circles(_user, circles) do
     repo().insert_all_or_ignore(Circle, Enum.map(circles, &Map.take(&1, [:id])))
   end
 end

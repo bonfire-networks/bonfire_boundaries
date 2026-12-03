@@ -127,7 +127,7 @@ defmodule Bonfire.Boundaries.VerbGrants do
   This is the reverse of transform_to_circles_format/1, used to restore state
   when components are recreated (e.g., modal reopening).
   """
-  def reconstruct_verb_permissions(to_circles, exclude_circles) do
+  def reconstruct_verb_permissions(to_circles, _exclude_circles) do
     verb_permissions = %{}
 
     # Process to_circles (both positive and negative permissions)

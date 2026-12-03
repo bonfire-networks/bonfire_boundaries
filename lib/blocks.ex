@@ -622,11 +622,13 @@ defmodule Bonfire.Boundaries.Blocks do
       if not personal?,
         do: e(opts, :on_behalf_of, nil) || if(e(opts, :acting_user, nil), do: subject)
 
-    with {:ok, actor} <-
-           ActivityPub.Actor.get_cached(
+    with ap_actor when is_atom(ap_actor) <-
+           maybe_module(ActivityPub.Actor) || {:error, :not_found},
+         {:ok, actor} <-
+           ap_actor.get_cached(
              pointer: if(personal?, do: subject, else: e(opts, :acting_user, nil) || subject)
            ),
-         {:ok, blocked_actor} <- ActivityPub.Actor.get_cached(pointer: object),
+         {:ok, blocked_actor} <- ap_actor.get_cached(pointer: object),
          {:ok, activity} <- publish_block(verb, actor, blocked_actor, on_behalf_of, opts) do
       # a ban from a group is announced by that group to its followers (`Outgoing`)
       {:ok, activity}
@@ -637,8 +639,14 @@ defmodule Bonfire.Boundaries.Blocks do
   end
 
   def ap_publish_activity(subject, verb, object, opts) when verb in [:lock, :unlock] do
-    with {:ok, actor} <- ActivityPub.Actor.get_cached(pointer: subject),
-         {:ok, ap_object} <- ActivityPub.Object.get_cached(pointer: object) do
+    with ap_actor when is_atom(ap_actor) <-
+           maybe_module(ActivityPub.Actor) || {:error, :not_found},
+         ap_object_module when is_atom(ap_object_module) <-
+           maybe_module(ActivityPub.Object) || {:error, :not_found},
+         activity_pub when is_atom(activity_pub) <-
+           maybe_module(ActivityPub) || {:error, :not_found},
+         {:ok, actor} <- ap_actor.get_cached(pointer: subject),
+         {:ok, ap_object} <- ap_object_module.get_cached(pointer: object) do
       params =
         %{actor: actor, object: ap_object}
         # the reason, which Lemmy logs from `summary`; falling back when none was given, as every moderator activity does (`Bonfire.Social.Moderations.summary/2`)
@@ -663,24 +671,32 @@ defmodule Bonfire.Boundaries.Blocks do
 
       # the group's followers hear of it through the group, as for every activity in a group we host (`Outgoing`)
       case verb do
-        :lock -> ActivityPub.lock(params)
-        :unlock -> ActivityPub.unlock(params)
+        :lock -> activity_pub.lock(params)
+        :unlock -> activity_pub.unlock(params)
       end
     else
       e -> error(e, "Could not find the actor or object to #{verb}")
     end
   end
 
-  defp publish_block(:block, actor, blocked_actor, nil = _on_behalf_of, _opts),
-    do: ActivityPub.block(%{actor: actor, object: blocked_actor})
+  defp publish_block(:block, actor, blocked_actor, nil = _on_behalf_of, _opts) do
+    if activity_pub = maybe_module(ActivityPub),
+      do: activity_pub.block(%{actor: actor, object: blocked_actor}),
+      else: {:error, :not_found}
+  end
 
   defp publish_block(:block, actor, blocked_actor, on_behalf_of, opts) do
-    with {:ok, %{ap_id: on_behalf_of_ap_id}} <-
-           ActivityPub.Actor.get_cached(pointer: on_behalf_of) do
-      ActivityPub.block(%{
+    with activity_pub when is_atom(activity_pub) <-
+           maybe_module(ActivityPub) || {:error, :not_found},
+         ap_actor when is_atom(ap_actor) <-
+           maybe_module(ActivityPub.Actor) || {:error, :not_found},
+         ap_config when is_atom(ap_config) <-
+           maybe_module(ActivityPub.Config) || {:error, :not_found},
+         {:ok, %{ap_id: on_behalf_of_ap_id}} <- ap_actor.get_cached(pointer: on_behalf_of) do
+      activity_pub.block(%{
         actor: actor,
         object: blocked_actor,
-        to: [ActivityPub.Config.public_uri()],
+        to: [ap_config.public_uri()],
         cc: [on_behalf_of_ap_id],
         target: on_behalf_of_ap_id,
         audience: on_behalf_of_ap_id,
@@ -696,9 +712,12 @@ defmodule Bonfire.Boundaries.Blocks do
 
   # only when we actually sent the `Block`
   defp publish_block(:unblock, actor, blocked_actor, _on_behalf_of, _opts) do
-    case ActivityPub.Object.fetch_latest_block(actor, blocked_actor) do
+    ap_object = maybe_module(ActivityPub.Object)
+    activity_pub = maybe_module(ActivityPub)
+
+    case ap_object && activity_pub && ap_object.fetch_latest_block(actor, blocked_actor) do
       %{} = _block ->
-        ActivityPub.unblock(%{actor: actor, object: blocked_actor})
+        activity_pub.unblock(%{actor: actor, object: blocked_actor})
 
       _ ->
         debug("no Block was ever sent for this pair, so there is nothing to undo")
@@ -1047,7 +1066,7 @@ defmodule Bonfire.Boundaries.Blocks do
 
   defp do_mutate_blocklists(
          block_or_unblock,
-         %{__struct__: schema, display_hostname: display_hostname} = instance_to_block,
+         %{__struct__: schema, display_hostname: display_hostname},
          circles
        )
        when schema == Bonfire.Data.ActivityPub.Peer do
@@ -1481,12 +1500,16 @@ defmodule Bonfire.Boundaries.Blocks do
     )
   end
 
+  # the AP id of an AP object, an id or an inline object; through `maybe_apply` since ActivityPub is not a dependency of boundaries
+  defp object_ap_id(ref),
+    do: maybe_apply(ActivityPub.Object, :get_ap_id, [ref], fallback_return: nil)
+
   defp receive_block_on_behalf_of(block_or_unblock, sender, target, blocked, activity) do
     with {:ok, %{__struct__: Bonfire.Classify.Category} = on_behalf_of} <-
            maybe_apply(
              Bonfire.Federate.ActivityPub.AdapterUtils,
              :get_by_url_ap_id_or_username,
-             [ActivityPub.Object.get_ap_id(target)],
+             [object_ap_id(target)],
              fallback_return: nil
            ),
          {:ok, blocked} <-
@@ -1516,8 +1539,10 @@ defmodule Bonfire.Boundaries.Blocks do
 
   # For an `Undo` of a `Lock` what the adapter hands us is the `Lock` activity embedded in it, not the thread it closed, which is that activity's own `object`. So the thread to reopen is read from there
   defp ap_receive_locked_object(%{data: %{"type" => "Lock", "object" => locked}}) do
-    with {:ok, %{pointer_id: pointer_id}} when is_binary(pointer_id) <-
-           ActivityPub.Object.get_cached(ap_id: ActivityPub.Object.get_ap_id(locked)) do
+    with ap_object when is_atom(ap_object) <-
+           maybe_module(ActivityPub.Object) || {:error, :not_found},
+         {:ok, %{pointer_id: pointer_id}} when is_binary(pointer_id) <-
+           ap_object.get_cached(ap_id: ap_object.get_ap_id(locked)) do
       Bonfire.Common.Needles.get(pointer_id)
     else
       other -> error(other, "No thread to reopen")
@@ -1534,7 +1559,7 @@ defmodule Bonfire.Boundaries.Blocks do
 
   defp maybe_store_moderation_reason(_object, reason) when reason in [nil, ""], do: :ok
 
-  defp maybe_store_moderation_reason(object, reason) do
+  defp maybe_store_moderation_reason(_object, _reason) do
     # TODO: replaced by passing the `summary` to `lock/2` as `reason:`, so a remote moderator's lock becomes a record with them as subject, linked to the AP activity it came from
     # Utils.maybe_apply(Bonfire.Common.Settings, :put, [[:moderation_reason], reason, [scope: object]],
     #   fallback_return: nil
@@ -1560,13 +1585,17 @@ defmodule Bonfire.Boundaries.Blocks do
 
     maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
       ours,
-      ActivityPub.Object.get_ap_id(reject["actor"]),
+      object_ap_id(reject["actor"]),
       fn _record ->
         # only when it was applied: a lock waiting for the group (the default) attached no `locked` ACL to take off
-        with {:ok, %{pointer_id: object_id}} when is_binary(object_id) <-
-               ActivityPub.Object.get_cached(ap_id: ActivityPub.Object.get_ap_id(data["object"])),
+        with ap_object when is_atom(ap_object) <-
+               maybe_module(ActivityPub.Object) || {:error, :not_found},
+             ap_actor when is_atom(ap_actor) <-
+               maybe_module(ActivityPub.Actor) || {:error, :not_found},
+             {:ok, %{pointer_id: object_id}} when is_binary(object_id) <-
+               ap_object.get_cached(ap_id: ap_object.get_ap_id(data["object"])),
              true <- is_blocked?(object_id, :lock),
-             {:ok, moderator} <- ActivityPub.Actor.get_cached(ap_id: actor) do
+             {:ok, moderator} <- ap_actor.get_cached(ap_id: actor) do
           mutate(:unblock, object_id, :lock, current_user: moderator.pointer_id)
         end
       end
@@ -1585,19 +1614,19 @@ defmodule Bonfire.Boundaries.Blocks do
 
     maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
       ours,
-      ActivityPub.Object.get_ap_id(reject["actor"]),
+      object_ap_id(reject["actor"]),
       fn record ->
         with {:ok, %{__struct__: Bonfire.Classify.Category} = group} <-
                maybe_apply(
                  Bonfire.Federate.ActivityPub.AdapterUtils,
                  :get_by_url_ap_id_or_username,
-                 [ActivityPub.Object.get_ap_id(target)]
+                 [object_ap_id(target)]
                ),
              {:ok, banned} <-
                maybe_apply(
                  Bonfire.Federate.ActivityPub.AdapterUtils,
                  :get_or_fetch_character_by_ap_id,
-                 [ActivityPub.Object.get_ap_id(data["object"])]
+                 [object_ap_id(data["object"])]
                ),
              # loaded, since blocking on a group's behalf checks they may moderate it
              {:ok, moderator} <-
@@ -1721,7 +1750,7 @@ defmodule Bonfire.Boundaries.Blocks do
                  maybe_apply(
                    Bonfire.Federate.ActivityPub.AdapterUtils,
                    :get_by_url_ap_id_or_username,
-                   [ActivityPub.Object.get_ap_id(target)]
+                   [object_ap_id(target)]
                  ),
                {:ok, blocked} <-
                  maybe_apply(

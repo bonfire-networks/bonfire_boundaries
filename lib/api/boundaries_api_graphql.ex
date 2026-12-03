@@ -284,8 +284,12 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
 
       # These context fns re-localise the config's `l/1` display strings for the current locale
       # (config is evaluated once at boot under the default locale).
-      preset_order = Bonfire.Classify.Boundaries.group_preset_order()
-      toggles = Bonfire.Classify.Boundaries.layer2_toggles()
+      classify_boundaries = maybe_module(Bonfire.Classify.Boundaries)
+
+      preset_order =
+        if classify_boundaries, do: classify_boundaries.group_preset_order(), else: []
+
+      toggles = if classify_boundaries, do: classify_boundaries.layer2_toggles(), else: []
       preset_dimensions = Bonfire.Boundaries.Presets.preset_dimensions()
 
       dim_keys = [:membership, :visibility, :participation, :default_content_visibility]

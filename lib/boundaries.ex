@@ -7,12 +7,10 @@ defmodule Bonfire.Boundaries do
   # alias Bonfire.Data.Identity.User
   alias Bonfire.Boundaries.Circles
   # alias Bonfire.Data.AccessControl.Grant
-  alias Bonfire.Data.AccessControl.Acl
   alias Bonfire.Data.Identity.Caretaker
   alias Bonfire.Boundaries.Verbs
   alias Bonfire.Boundaries.Acls
   alias Bonfire.Boundaries.Controlleds
-  alias Bonfire.Boundaries.Roles
   alias Bonfire.Boundaries.Queries
   alias Needle
   alias Bonfire.Data.AccessControl.Stereotyped
@@ -853,10 +851,9 @@ defmodule Bonfire.Boundaries do
       [:followers]
   """
   def list_user_circles_who_can(user, verbs, object, opts \\ []) do
-    circles =
-      Circles.list_user_built_ins(user, opts)
-      |> debug("circles to check")
-      |> filter_circles_who_can(verbs, object, opts)
+    Circles.list_user_built_ins(user, opts)
+    |> debug("circles to check")
+    |> filter_circles_who_can(verbs, object, opts)
   end
 
   def filter_circles_who_can(circles, verbs, object, opts \\ []) do

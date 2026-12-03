@@ -9,7 +9,6 @@ defmodule Bonfire.Boundaries.Scaffold.Users.PreparedBoundaries do
 
   alias __MODULE__
   alias Bonfire.Common.Types
-  alias Needle.ULID
 
   alias Bonfire.Boundaries
   alias Bonfire.Boundaries.Scaffold.Users.PreparedBoundaries
@@ -18,12 +17,9 @@ defmodule Bonfire.Boundaries.Scaffold.Users.PreparedBoundaries do
   alias Bonfire.Boundaries.Circles
   alias Bonfire.Boundaries.Verbs
 
-  alias Bonfire.Data.Identity.Named
   alias Bonfire.Data.AccessControl.Acl
-  alias Bonfire.Data.AccessControl.Controlled
   alias Bonfire.Data.AccessControl.Circle
   alias Bonfire.Data.AccessControl.Grant
-  alias Bonfire.Data.AccessControl.Stereotyped
 
   defstruct acls: [],
             circles: [],
