@@ -769,6 +769,43 @@ defmodule Bonfire.Boundaries.Blocks do
     |> Circles.empty_circles()
   end
 
+  # The ACL a lock or hide attaches. A lock applies to everyone whoever does it; a hide is instance-wide or one person's own, theirs created the first time they hide something (`create?`), since most people never do
+  defp object_block_acl_id(:lock, _scope, _create?), do: {:ok, Acls.get_id!(:locked)}
+  defp object_block_acl_id(:hide, :instance_wide, _create?), do: {:ok, Acls.get_id!(:hidden)}
+
+  defp object_block_acl_id(:hide, scope, create?) do
+    case current_user(scope) do
+      nil ->
+        error(:not_permitted, "Only someone signed in can hide something for themselves")
+
+      user ->
+        case hidden_by_me_acl(user) do
+          %{} = acl ->
+            {:ok, id(acl)}
+
+          nil when create? ->
+            Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(user, [:hidden_by_me])
+
+            case hidden_by_me_acl(user) do
+              %{} = acl -> {:ok, id(acl)}
+              _ -> error(:not_found, "Could not create the ACL for what they hide")
+            end
+
+          # nothing to undo for someone who never hid anything
+          nil ->
+            error(:not_found, "Nothing hidden")
+        end
+    end
+  end
+
+  defp hidden_by_me_acl(user),
+    do:
+      Bonfire.Boundaries.find_caretaker_stereotype(
+        user,
+        [Acls.get_id!(:hidden_by_me)],
+        Bonfire.Data.AccessControl.Acl
+      )
+
   # just for typos ;)
   defp mutate(block_or_unblock, user_or_instance_to_block_or_unblock, block_type, :instance),
     do: mutate(block_or_unblock, user_or_instance_to_block_or_unblock, block_type, :instance_wide)
@@ -885,43 +922,6 @@ defmodule Bonfire.Boundaries.Blocks do
   #     error(granted, l("Could not unlock it"))
   #   end
   # end
-
-  # The ACL a lock or hide attaches. A lock applies to everyone whoever does it; a hide is instance-wide or one person's own, theirs created the first time they hide something (`create?`), since most people never do
-  defp object_block_acl_id(:lock, _scope, _create?), do: {:ok, Acls.get_id!(:locked)}
-  defp object_block_acl_id(:hide, :instance_wide, _create?), do: {:ok, Acls.get_id!(:hidden)}
-
-  defp object_block_acl_id(:hide, scope, create?) do
-    case current_user(scope) do
-      nil ->
-        error(:not_permitted, "Only someone signed in can hide something for themselves")
-
-      user ->
-        case hidden_by_me_acl(user) do
-          %{} = acl ->
-            {:ok, id(acl)}
-
-          nil when create? ->
-            Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(user, [:hidden_by_me])
-
-            case hidden_by_me_acl(user) do
-              %{} = acl -> {:ok, id(acl)}
-              _ -> error(:not_found, "Could not create the ACL for what they hide")
-            end
-
-          # nothing to undo for someone who never hid anything
-          nil ->
-            error(:not_found, "Nothing hidden")
-        end
-    end
-  end
-
-  defp hidden_by_me_acl(user),
-    do:
-      Bonfire.Boundaries.find_caretaker_stereotype(
-        user,
-        [Acls.get_id!(:hidden_by_me)],
-        Bonfire.Data.AccessControl.Acl
-      )
 
   # a `nil`/`:any`/`:block` block type means "all block types": delegate to the per-type paths so the `:silence` clauses (which also maintain the `:silence_me` reverse-index that boundary queries filter on) are used. The generic clauses below only touch `:silence_them`/`:ghost_them`, so a plain `block/2`/`unblock/2` (nil type) or `block(x, :block, scope)` would otherwise leave `:silence_me` dangling (and a later per-type `unblock(x, :silence, scope)` would fail finding nothing to remove there). Works for both per-user and instance-wide scopes (each delegated type re-dispatches to its own clause).
   defp mutate(block_or_unblock, user_or_instance_to_block, block_type, scope)
@@ -1446,78 +1446,6 @@ defmodule Bonfire.Boundaries.Blocks do
     nil
   end
 
-  @doc """
-  Handles incoming Block activities from ActivityPub federation.
-
-  A moderator closing a thread to further replies. Locking IS a block of type `:lock` on the object, so this needs no new concept: what arrives as `Lock` from the threadiverse is the same thing our own "lock a post" does. The reason travels in `summary`, as it does on a mod-removal `Delete`; we do not have anywhere to show it yet.
-
-  ## Examples
-
-      iex> Bonfire.Boundaries.Blocks.ap_receive_activity(blocker, activity, blocked)
-  """
-  # The group elsewhere REFUSED our moderator's `Lock`: its request is refused, and the lock undone here in case it was applied at once (`apply_now:`), so our copy doesn't say what the group didn't
-  def ap_receive_activity(
-        _rejecter,
-        %{data: %{"type" => "Reject"} = reject} = _activity,
-        %{local: true, data: %{"type" => "Lock", "actor" => actor} = data} = ours
-      ) do
-    info("the group refused our moderator's Lock")
-
-    maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
-      ours,
-      ActivityPub.Object.get_ap_id(reject["actor"]),
-      fn _record ->
-        # only when it was applied: a lock waiting for the group (the default) attached no `locked` ACL to take off
-        with {:ok, %{pointer_id: object_id}} when is_binary(object_id) <-
-               ActivityPub.Object.get_cached(ap_id: ActivityPub.Object.get_ap_id(data["object"])),
-             true <- is_blocked?(object_id, :lock),
-             {:ok, moderator} <- ActivityPub.Actor.get_cached(ap_id: actor) do
-          mutate(:unblock, object_id, :lock, current_user: moderator.pointer_id)
-        end
-      end
-    ])
-  end
-
-  # The group elsewhere REFUSED our moderator's ban: its request is refused, and the ban lifted here in case it was applied at once (`apply_now:`): taken out of the group's block circles for the type it was recorded as, which changes nothing if it never put them there
-  def ap_receive_activity(
-        _rejecter,
-        %{data: %{"type" => "Reject"} = reject} = _activity,
-        %{local: true, data: %{"type" => "Block", "target" => target, "actor" => actor} = data} =
-          ours
-      )
-      when not is_nil(target) do
-    info("the group refused our moderator's ban")
-
-    maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
-      ours,
-      ActivityPub.Object.get_ap_id(reject["actor"]),
-      fn record ->
-        with {:ok, %{__struct__: Bonfire.Classify.Category} = group} <-
-               maybe_apply(
-                 Bonfire.Federate.ActivityPub.AdapterUtils,
-                 :get_by_url_ap_id_or_username,
-                 [ActivityPub.Object.get_ap_id(target)]
-               ),
-             {:ok, banned} <-
-               maybe_apply(
-                 Bonfire.Federate.ActivityPub.AdapterUtils,
-                 :get_or_fetch_character_by_ap_id,
-                 [ActivityPub.Object.get_ap_id(data["object"])]
-               ),
-             # loaded, since blocking on a group's behalf checks they may moderate it
-             {:ok, moderator} <-
-               maybe_apply(
-                 Bonfire.Federate.ActivityPub.AdapterUtils,
-                 :get_or_fetch_character_by_ap_id,
-                 [actor]
-               ),
-             {:ok, scope} <- maybe_on_behalf_of(current_user: moderator, on_behalf_of: group) do
-          mutate(:unblock, banned, recorded_block_type(record), scope)
-        end
-      end
-    ])
-  end
-
   # the block type a moderation record of a ban was written as (its verb), else a silence, which is what a ban from a community means
   defp recorded_block_type(record) do
     with %{} <- record,
@@ -1525,59 +1453,6 @@ defmodule Bonfire.Boundaries.Blocks do
            record |> repo().maybe_preload(:activity) |> e(:activity, :verb_id, nil) do
       Bonfire.Boundaries.Verbs.get_slug(verb_id)
     end || :silence
-  end
-
-  # OUR moderator's `Lock`, relayed back by the group elsewhere that applied it (`lock/2` sent it, pending): that is what applies it here, if it's still waiting (the stored activity points at its moderation record)
-  def ap_receive_activity(locker, %{local: true, data: %{"type" => "Lock"}} = activity, object) do
-    info("our moderator's Lock, applied by the group")
-
-    with {:ok, object} <- ap_receive_object_to_lock(object) do
-      maybe_apply(
-        Bonfire.Social.Moderations,
-        :confirm_applied,
-        [
-          activity,
-          e(activity, :relayed_by, nil),
-          fn _record -> do_block(object, :lock, current_user: locker) end
-        ],
-        # with no records (social not available) nothing was pending, so just apply it
-        fallback_fun: fn _activity, _announced_by, apply -> apply.(nil) end
-      )
-    end
-  end
-
-  def ap_receive_activity(locker, %{data: %{"type" => "Lock"} = data} = activity, object) do
-    info("apply incoming Lock")
-
-    # standing is checked by `lock/2` like anyone else's: a remote moderator is in the mirrored group's moderators circle, which its ACL on the object names. The `audience` the activity claims is not trusted for it
-    with {:ok, object} <- ap_receive_object_to_lock(object),
-         {:ok, locked} <-
-           with_moderators_resynced(object, fn -> lock(object, current_user: locker) end) do
-      # the reason a moderator gave, which the wire carries in `summary` (as a mod-removal `Delete` does). A `Flag` keeps its comment because a flag is an Edge record with a `named` mixin; a lock creates no record, only grants, so where this goes is still open (see the group federation plan).
-      maybe_store_moderation_reason(object, data["summary"])
-      {:ok, locked}
-    else
-      e ->
-        maybe_reject_refused(group_of_refused(object), activity)
-        error(e, "Could not lock the object")
-    end
-  end
-
-  def ap_receive_activity(
-        unlocker,
-        %{data: %{"type" => "Undo", "object" => %{"type" => "Lock"}}} = _activity,
-        object
-      ) do
-    info("apply incoming Undo of a Lock")
-
-    # reopening needs the same standing as closing, which `unlock/2` checks
-    with {:ok, object} <- ap_receive_locked_object(object),
-         {:ok, unlocked} <-
-           with_moderators_resynced(object, fn -> unlock(object, current_user: unlocker) end) do
-      {:ok, unlocked}
-    else
-      e -> error(e, "Could not unlock the object")
-    end
   end
 
   # a refusal tells the moderator's instance, so it takes back what it applied straight away (`Outgoing.send_reject/2`, only for a group we host)
@@ -1657,6 +1532,140 @@ defmodule Bonfire.Boundaries.Blocks do
   defp ap_receive_object_to_lock(%{} = object), do: {:ok, object}
   defp ap_receive_object_to_lock(other), do: error(other, "No object to lock")
 
+  defp maybe_store_moderation_reason(_object, reason) when reason in [nil, ""], do: :ok
+
+  defp maybe_store_moderation_reason(object, reason) do
+    # TODO: replaced by passing the `summary` to `lock/2` as `reason:`, so a remote moderator's lock becomes a record with them as subject, linked to the AP activity it came from
+    # Utils.maybe_apply(Bonfire.Common.Settings, :put, [[:moderation_reason], reason, [scope: object]],
+    #   fallback_return: nil
+    # )
+  end
+
+  @doc """
+  Handles incoming Block activities from ActivityPub federation.
+
+  A moderator closing a thread to further replies. Locking IS a block of type `:lock` on the object, so this needs no new concept: what arrives as `Lock` from the threadiverse is the same thing our own "lock a post" does. The reason travels in `summary`, as it does on a mod-removal `Delete`; we do not have anywhere to show it yet.
+
+  ## Examples
+
+      iex> Bonfire.Boundaries.Blocks.ap_receive_activity(blocker, activity, blocked)
+  """
+  # The group elsewhere REFUSED our moderator's `Lock`: its request is refused, and the lock undone here in case it was applied at once (`apply_now:`), so our copy doesn't say what the group didn't
+  def ap_receive_activity(
+        _rejecter,
+        %{data: %{"type" => "Reject"} = reject} = _activity,
+        %{local: true, data: %{"type" => "Lock", "actor" => actor} = data} = ours
+      ) do
+    info("the group refused our moderator's Lock")
+
+    maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
+      ours,
+      ActivityPub.Object.get_ap_id(reject["actor"]),
+      fn _record ->
+        # only when it was applied: a lock waiting for the group (the default) attached no `locked` ACL to take off
+        with {:ok, %{pointer_id: object_id}} when is_binary(object_id) <-
+               ActivityPub.Object.get_cached(ap_id: ActivityPub.Object.get_ap_id(data["object"])),
+             true <- is_blocked?(object_id, :lock),
+             {:ok, moderator} <- ActivityPub.Actor.get_cached(ap_id: actor) do
+          mutate(:unblock, object_id, :lock, current_user: moderator.pointer_id)
+        end
+      end
+    ])
+  end
+
+  # The group elsewhere REFUSED our moderator's ban: its request is refused, and the ban lifted here in case it was applied at once (`apply_now:`): taken out of the group's block circles for the type it was recorded as, which changes nothing if it never put them there
+  def ap_receive_activity(
+        _rejecter,
+        %{data: %{"type" => "Reject"} = reject} = _activity,
+        %{local: true, data: %{"type" => "Block", "target" => target, "actor" => actor} = data} =
+          ours
+      )
+      when not is_nil(target) do
+    info("the group refused our moderator's ban")
+
+    maybe_apply(Bonfire.Social.Moderations, :refuse_applied, [
+      ours,
+      ActivityPub.Object.get_ap_id(reject["actor"]),
+      fn record ->
+        with {:ok, %{__struct__: Bonfire.Classify.Category} = group} <-
+               maybe_apply(
+                 Bonfire.Federate.ActivityPub.AdapterUtils,
+                 :get_by_url_ap_id_or_username,
+                 [ActivityPub.Object.get_ap_id(target)]
+               ),
+             {:ok, banned} <-
+               maybe_apply(
+                 Bonfire.Federate.ActivityPub.AdapterUtils,
+                 :get_or_fetch_character_by_ap_id,
+                 [ActivityPub.Object.get_ap_id(data["object"])]
+               ),
+             # loaded, since blocking on a group's behalf checks they may moderate it
+             {:ok, moderator} <-
+               maybe_apply(
+                 Bonfire.Federate.ActivityPub.AdapterUtils,
+                 :get_or_fetch_character_by_ap_id,
+                 [actor]
+               ),
+             {:ok, scope} <- maybe_on_behalf_of(current_user: moderator, on_behalf_of: group) do
+          mutate(:unblock, banned, recorded_block_type(record), scope)
+        end
+      end
+    ])
+  end
+
+  # OUR moderator's `Lock`, relayed back by the group elsewhere that applied it (`lock/2` sent it, pending): that is what applies it here, if it's still waiting (the stored activity points at its moderation record)
+  def ap_receive_activity(locker, %{local: true, data: %{"type" => "Lock"}} = activity, object) do
+    info("our moderator's Lock, applied by the group")
+
+    with {:ok, object} <- ap_receive_object_to_lock(object) do
+      maybe_apply(
+        Bonfire.Social.Moderations,
+        :confirm_applied,
+        [
+          activity,
+          e(activity, :relayed_by, nil),
+          fn _record -> do_block(object, :lock, current_user: locker) end
+        ],
+        # with no records (social not available) nothing was pending, so just apply it
+        fallback_fun: fn _activity, _announced_by, apply -> apply.(nil) end
+      )
+    end
+  end
+
+  def ap_receive_activity(locker, %{data: %{"type" => "Lock"} = data} = activity, object) do
+    info("apply incoming Lock")
+
+    # standing is checked by `lock/2` like anyone else's: a remote moderator is in the mirrored group's moderators circle, which its ACL on the object names. The `audience` the activity claims is not trusted for it
+    with {:ok, object} <- ap_receive_object_to_lock(object),
+         {:ok, locked} <-
+           with_moderators_resynced(object, fn -> lock(object, current_user: locker) end) do
+      # the reason a moderator gave, which the wire carries in `summary` (as a mod-removal `Delete` does). A `Flag` keeps its comment because a flag is an Edge record with a `named` mixin; a lock creates no record, only grants, so where this goes is still open (see the group federation plan).
+      maybe_store_moderation_reason(object, data["summary"])
+      {:ok, locked}
+    else
+      e ->
+        maybe_reject_refused(group_of_refused(object), activity)
+        error(e, "Could not lock the object")
+    end
+  end
+
+  def ap_receive_activity(
+        unlocker,
+        %{data: %{"type" => "Undo", "object" => %{"type" => "Lock"}}} = _activity,
+        object
+      ) do
+    info("apply incoming Undo of a Lock")
+
+    # reopening needs the same standing as closing, which `unlock/2` checks
+    with {:ok, object} <- ap_receive_locked_object(object),
+         {:ok, unlocked} <-
+           with_moderators_resynced(object, fn -> unlock(object, current_user: unlocker) end) do
+      {:ok, unlocked}
+    else
+      e -> error(e, "Could not unlock the object")
+    end
+  end
+
   # Replaced by the verb check in `may_lock/2`, which local and remote actors now both go through: a remote moderator passes by being in the mirrored group's moderators circle (filled from its `attributedTo`), which the group's ACL on the object names, rather than by the membership test and same-host rule below. Same-host is dropped on purpose: FEP-1b12 says the actor MUST be listed in `attributedTo`.
   # defp moderation_authority(actor, object, group_ap_id) do
   #   group_ap_ids = group_ap_id |> List.wrap() |> Enum.filter(&is_binary/1)
@@ -1690,15 +1699,6 @@ defmodule Bonfire.Boundaries.Blocks do
   #     |> repo().maybe_preload(created: [:creator])
   #     |> e(:created, :creator_id, nil)
   # end
-
-  defp maybe_store_moderation_reason(_object, reason) when reason in [nil, ""], do: :ok
-
-  defp maybe_store_moderation_reason(object, reason) do
-    # TODO: replaced by passing the `summary` to `lock/2` as `reason:`, so a remote moderator's lock becomes a record with them as subject, linked to the AP activity it came from
-    # Utils.maybe_apply(Bonfire.Common.Settings, :put, [[:moderation_reason], reason, [scope: object]],
-    #   fallback_return: nil
-    # )
-  end
 
   # A `Block` with `target` a group we mirror, sent by one of its moderators (the threadiverse's way of keeping someone out of a community, Lemmy's `block_user.json`): it keeps them from taking part, which is our silence, made on the group's behalf by the sender, who needs `:mediate` on the mirror (`on_behalf_of:`), its moderators re-synced on a refusal. Without `target`, the sender's own block (the clauses after these)
   # OUR moderator's ban, relayed back by the group elsewhere that applied it (`block/3` sent it, pending): that is what applies it here, if it's still waiting, as the type it was recorded as

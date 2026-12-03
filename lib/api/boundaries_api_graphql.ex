@@ -595,7 +595,8 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
             before: args[:before]
           )
 
-        by_id = ids |> Bonfire.Me.Users.by_ids() |> Map.new(&{&1.id, &1})
+        users = if module = maybe_module(Bonfire.Me.Users), do: module.by_ids(ids), else: []
+        by_id = Map.new(users, &{&1.id, &1})
         {:ok, Enum.flat_map(ids, &List.wrap(by_id[&1]))}
       end
     end
@@ -617,7 +618,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
               )
           end
 
-          Bonfire.Me.Users.by_id(id)
+          if module = maybe_module(Bonfire.Me.Users), do: module.by_id(id)
         else
           {:error, "Could not block user"}
         end
@@ -641,7 +642,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
               )
           end
 
-          Bonfire.Me.Users.by_id(id)
+          if module = maybe_module(Bonfire.Me.Users), do: module.by_id(id)
         else
           {:error, "Could not unblock user"}
         end
@@ -652,7 +653,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       with {:ok, user} <- GraphQL.current_user_or_not_logged_in(info),
            # :silence block_type = mute only
            {:ok, _} <- Blocks.block(id, :silence, current_user: user) do
-        Bonfire.Me.Users.by_id(id)
+        if module = maybe_module(Bonfire.Me.Users), do: module.by_id(id)
       end
     end
 
@@ -660,7 +661,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       with {:ok, user} <- GraphQL.current_user_or_not_logged_in(info),
            # :silence block_type = unmute only
            {:ok, _} <- Blocks.unblock(id, :silence, current_user: user) do
-        Bonfire.Me.Users.by_id(id)
+        if module = maybe_module(Bonfire.Me.Users), do: module.by_id(id)
       end
     end
 

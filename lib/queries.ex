@@ -110,7 +110,9 @@ defmodule Bonfire.Boundaries.Queries do
               agent =
                 Common.Utils.current_user_or_id(opts) || Common.Utils.current_account(opts)
 
-              case Bonfire.Me.Accounts.is_admin?(agent) do
+              accounts_module = Bonfire.Common.Extend.maybe_module(Bonfire.Me.Accounts)
+
+              case accounts_module && accounts_module.is_admin?(agent) do
                 true ->
                   Untangle.debug("Skipping boundary checks for instance administrator")
 

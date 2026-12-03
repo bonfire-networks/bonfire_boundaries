@@ -212,6 +212,15 @@ defmodule Bonfire.Boundaries.Presets do
     list
   end
 
+  def boundaries_normalise(%Bonfire.Data.AccessControl.Acl{id: id}) do
+    [id]
+  end
+
+  def boundaries_normalise(other) do
+    warn(other, "Invalid boundaries set")
+    []
+  end
+
   @doc """
   Like `boundaries_normalise/1` but filters out recognized preset slug strings so only
   direct ACL references (ULIDs / `%Acl{}` structs) remain. Preset slugs are handled
@@ -246,15 +255,6 @@ defmodule Bonfire.Boundaries.Presets do
       boundaries_normalise_direct(normalized) |> debug("direct_boundaries (non-preset IDs)")
 
     {direct, preset}
-  end
-
-  def boundaries_normalise(%Bonfire.Data.AccessControl.Acl{id: id}) do
-    [id]
-  end
-
-  def boundaries_normalise(other) do
-    warn(other, "Invalid boundaries set")
-    []
   end
 
   @doc """
