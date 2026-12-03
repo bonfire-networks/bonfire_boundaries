@@ -178,7 +178,7 @@ defmodule Bonfire.Boundaries do
   end
 
   @doc "As `boundaries_on_objects/3`, for one object."
-  def boundary_on_object(id, preset \\ nil, current_user) do
+  def boundary_on_object(id, preset, current_user) do
     object_id = uid(id)
 
     boundaries_on_objects([object_id], %{object_id => preset}, current_user)

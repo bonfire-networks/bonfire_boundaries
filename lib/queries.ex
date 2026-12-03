@@ -104,7 +104,7 @@ defmodule Bonfire.Boundaries.Queries do
         {:ok, verbs} ->
           case Bonfire.Boundaries.Queries.skip_boundary_check?(opts) do
             true ->
-              query || Bonfire.Boundaries.Queries.always_true_subquery()
+              Bonfire.Boundaries.Queries.query_or_always_true(query)
 
             :admins ->
               agent =
@@ -116,7 +116,7 @@ defmodule Bonfire.Boundaries.Queries do
                 true ->
                   Untangle.debug("Skipping boundary checks for instance administrator")
 
-                  query || Bonfire.Boundaries.Queries.always_true_subquery()
+                  Bonfire.Boundaries.Queries.query_or_always_true(query)
 
                 _ ->
                   Bonfire.Boundaries.Queries.boundarise_query(
@@ -201,6 +201,11 @@ defmodule Bonfire.Boundaries.Queries do
     # NOTE: ugly temp workaround
     from(s in Bonfire.Data.AccessControl.Verb, select: fragment("true"), limit: 1)
   end
+
+  @doc "The query as given when the boundary check is skipped, or a subquery that always matches when `boundarise/3` got no query (as in `exists(boundarise(…))`)."
+  # a function rather than `query || …` in the macro, where the type checker sees at each call site that one side never or always runs
+  def query_or_always_true(nil), do: always_true_subquery()
+  def query_or_always_true(query), do: query
 
   @doc """
   The verbs a boundary query checks, read from `opts`.
