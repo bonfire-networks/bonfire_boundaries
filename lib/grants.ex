@@ -384,19 +384,20 @@ defmodule Bonfire.Boundaries.Grants do
   defp list_q(%User{}, opts),
     do: boundarise(list_q(:system, opts), grant.id, opts)
 
-  @doc """
-  Lists the grants we are the registered caretakers of that we are
-  permitted to see. If any are created without permitting the
-  user to see them, they will not be shown.
-  """
-  def list_my(%{} = user), do: repo().many(list_my_q(user))
+  # TODO: no callers; before re-enabling, `list_my_q` must call `list_q(current_user: user)` (or `list_q(user, [])`), as `list_q/1` expects opts and raises on a user struct
+  # @doc """
+  # Lists the grants we are the registered caretakers of that we are
+  # permitted to see. If any are created without permitting the
+  # user to see them, they will not be shown.
+  # """
+  # def list_my(%{} = user), do: repo().many(list_my_q(user))
 
-  @doc "query for `list_my`"
-  defp list_my_q(%{id: user_id} = user) do
-    list_q(user)
-    |> join(:inner, [grant: grant], caretaker in assoc(grant, :caretaker), as: :caretaker)
-    |> where([caretaker: caretaker], caretaker.caretaker_id == ^user_id)
-  end
+  # @doc "query for `list_my`"
+  # defp list_my_q(%{id: user_id} = user) do
+  #   list_q(user)
+  #   |> join(:inner, [grant: grant], caretaker in assoc(grant, :caretaker), as: :caretaker)
+  #   |> where([caretaker: caretaker], caretaker.caretaker_id == ^user_id)
+  # end
 
   @doc """
     Lists the grants for a given ACL.
