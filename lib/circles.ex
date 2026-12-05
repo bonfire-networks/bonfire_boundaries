@@ -357,7 +357,7 @@ defmodule Bonfire.Boundaries.Circles do
     else
       # a circle the admin circle takes care of: for whoever may assign on the instance, or, for a built-in, whoever its `encircle_requires` lets change its members (eg. moderators on Suggested Profiles)
       {:error, :not_found} ->
-        if Bonfire.Boundaries.can?(current_account(opts) || caretaker, :assign, :instance,
+        if Bonfire.Boundaries.can?(current_account_or_id(opts) || caretaker, :assign, :instance,
              ensure_admin_check: true
            ) ||
              opts[:scope] == :instance_wide ||
@@ -1351,7 +1351,7 @@ defmodule Bonfire.Boundaries.Circles do
     |> maybe_search(opts[:search])
   end
 
-  defp query_basic_my(user, opts \\ []) when not is_nil(user) do
+  defp query_basic_my(user, opts) when not is_nil(user) do
     query_basic(opts)
     |> where(
       [circle, caretaker: caretaker],
@@ -1410,7 +1410,7 @@ defmodule Bonfire.Boundaries.Circles do
     |> repo().exists?()
   end
 
-  defp query_by_id(query, id, _opts \\ []) do
+  defp query_by_id(query, id, _opts) do
     query
     |> where(
       [circle: circle],
@@ -1936,7 +1936,7 @@ defmodule Bonfire.Boundaries.Circles do
 
   defp may_manage_rest?(ids, user, opts) do
     admin_owned =
-      if Bonfire.Boundaries.can?(current_account(opts) || user, :assign, :instance,
+      if Bonfire.Boundaries.can?(current_account_or_id(opts) || user, :assign, :instance,
            ensure_admin_check: true
          ),
          do: managed_by_caretaker(ids, [Bonfire.Boundaries.Scaffold.Instance.admin_circle()]),

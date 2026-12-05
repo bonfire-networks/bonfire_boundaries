@@ -90,9 +90,8 @@ defmodule Bonfire.Boundaries.Scaffold.Users do
     # Grants will take care of themselves because they have a strong pointer acl_id.
   end
 
-  @doc """
-  Removes from the list stereotypes already present in the database
-  """
+  # Removes from the list stereotypes already present in the database
+  #
   # the caretaker's circles and ACLs that already exist, as `%{stereotype_id => id}`
   defp existing_stereotype_ids(stereotypes, user) do
     stereotypes

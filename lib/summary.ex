@@ -50,12 +50,10 @@ defmodule Bonfire.Boundaries.Summary do
     field(:value, :boolean)
   end
 
-  @doc """
-  Creates a custom SQL function to add two boolean values.
-
-  If either input is `nil`, the function returns the other value.
-  Otherwise, it returns the logical AND of the two input values.
-  """
+  # Creates a custom SQL function to add two boolean values.
+  #
+  # If either input is `nil`, the function returns the other value.
+  # Otherwise, it returns the logical AND of the two input values.
   @create_add_perms """
   create or replace function add_perms(bool, bool)
   returns bool as $$
@@ -67,9 +65,7 @@ defmodule Bonfire.Boundaries.Summary do
   $$ language plpgsql
   """
 
-  @doc """
-  Creates a custom SQL aggregate function to aggregate boolean values using the `add_perms` function.
-  """
+  # Creates a custom SQL aggregate function to aggregate boolean values using the `add_perms` function.
   @create_agg_perms """
   create or replace aggregate agg_perms(bool) (
     sfunc = add_perms,
@@ -93,11 +89,9 @@ defmodule Bonfire.Boundaries.Summary do
     Ecto.Migration.execute(@create_agg_perms, @drop_add_perms)
   end
 
-  @doc """
-  SQL query to create the summary view.
-
-  The view aggregates the permissions for each subject, object, and verb combination by performing a complex join operation across several tables.
-  """
+  # SQL query to create the summary view.
+  #
+  # The view aggregates the permissions for each subject, object, and verb combination by performing a complex join operation across several tables.
   @create_summary_view """
   create #{@create_view_type} #{@table_base_name} as
   select
@@ -150,11 +144,9 @@ defmodule Bonfire.Boundaries.Summary do
     )
   end
 
-  @doc """
-  Generates the SQL to drop the view.
-
-  The `view_type` parameter can be used to specify the type of view (eg. regular or materialized).
-  """
+  # Generates the SQL to drop the view.
+  #
+  # The `view_type` parameter can be used to specify the type of view (eg. regular or materialized).
   defp drop_view_sql(view_type \\ @view_type) do
     "drop #{view_type} if exists #{@table_base_name}"
   end
@@ -190,9 +182,11 @@ defmodule Bonfire.Boundaries.Summary do
   end
 
   @doc """
-  Migrates the module up.
+  Migrates the module up or down.
 
-  This function handles the migration process for the up direction. It calls the `migrate_functions/0` and `migrate_views/0` functions.
+  `migrate(:up)` handles the migration process for the up direction. It calls the `migrate_functions/0` and `migrate_views/0` functions.
+
+  `migrate(:down)` handles the migration process for the down direction. It calls `migrate_views/0` and `migrate_functions/0`.
   """
   def migrate(:up) do
     migrate_functions()
@@ -202,11 +196,6 @@ defmodule Bonfire.Boundaries.Summary do
     # ^ to drop previous version (after new one was created)
   end
 
-  @doc """
-  Migrates the module down.
-
-  This function handles the migration process for the down direction. It calls `migrate_views/0` and `migrate_functions/0`.
-  """
   def migrate(:down) do
     migrate_views()
     # Ecto.Migration.execute("drop view if exists #{@table_base_name}_#{@version-1}")

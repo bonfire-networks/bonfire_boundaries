@@ -547,7 +547,8 @@ defmodule Bonfire.Boundaries do
   # a loaded boundary (`boundaries_on_objects/3`) with the viewer's verbs loaded; without (`verbs: nil`) it is asked about as the object it names, by its `id`
   def can?(subject, can_verbs?, %{object_id: _, verbs: can_verbs!} = object_boundary, opts)
       when is_list(can_verbs!) do
-    debug(object_boundary, " preloaded object_boundary")
+    # TODO: too noisy, it dumps the whole boundary once per activity and verb on each render
+    # debug(object_boundary, " preloaded object_boundary")
 
     skip? = Queries.skip_boundary_check?(opts)
 
@@ -580,7 +581,7 @@ defmodule Bonfire.Boundaries do
 
   # An instance admin may do anything on the instance, as the admin flag on the subject's account says; anyone else as the instance ACL grants them. With `ensure_admin_check: true` (for admin actions, where a wrong `false` would lock an admin out), an account whose flag isn't loaded is an error, raising in tests so the caller can preload it, then the flag is loaded and read (`Bonfire.Me.Accounts.is_admin!/1`); without it, such an account reads as not an admin and nothing is fetched (`is_admin?/1`)
   def can?(subject, verbs, :instance, opts) do
-    current_account = current_account(subject)
+    current_account = current_account_or_id(subject)
 
     admin_check =
       if e(opts, :ensure_admin_check, nil) == true and not is_nil(current_account),
@@ -655,7 +656,7 @@ defmodule Bonfire.Boundaries do
       |> Keyword.drop([:verb, :verbs])
       |> Keyword.merge(
         current_user: current_user,
-        current_account: current_account(subject),
+        current_account: current_account_or_id(subject),
         verbs: verbs
       )
 
@@ -820,9 +821,7 @@ defmodule Bonfire.Boundaries do
     |> debug("user stereotype")
   end
 
-  @doc """
-  Query for caretaker stereotypes based on the specified caretaker and stereotype IDs.
-  """
+  # Query for caretaker stereotypes based on the specified caretaker and stereotype IDs.
   defp find_caretaker_stereotypes_q(caretaker, stereotypes, from) do
     from(a in from,
       join: c in Caretaker,

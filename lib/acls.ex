@@ -561,7 +561,7 @@ defmodule Bonfire.Boundaries.Acls do
   defp drop_verb_grants_changing_nothing(verb_grants, _preset, _recipients, _opts),
     do: verb_grants
 
-  defp preset_acls_tuple(creator, to_boundaries, opts \\ []) do
+  defp preset_acls_tuple(creator, to_boundaries, opts) do
     {preset, base_acls, direct_acl_ids} =
       preset_stereotypes_and_acls(
         creator,
@@ -614,7 +614,7 @@ defmodule Bonfire.Boundaries.Acls do
        |> Grants.grants_to_tuples(creator, ...))
   end
 
-  defp preset_stereotypes_and_acls(creator, to_boundaries, opts \\ []) do
+  defp preset_stereotypes_and_acls(creator, to_boundaries, opts) do
     {direct_boundaries, preset} = Boundaries.Presets.boundaries_to_preset_tuple(to_boundaries)
 
     # add ACLs based on any boundary presets (eg. public/local/mentions)
@@ -987,7 +987,7 @@ defmodule Bonfire.Boundaries.Acls do
       else: {:error, :not_permitted}
   end
 
-  defp insert_custom_acl_and_grants(repo_or_changeset \\ repo(), acl_id, custom_grants)
+  # defp insert_custom_acl_and_grants(repo_or_changeset, acl_id, custom_grants)
 
   defp insert_custom_acl_and_grants(%Ecto.Changeset{} = changeset, acl_id, custom_grants) do
     insert_custom_acl_and_grants(changeset.repo, acl_id, custom_grants)
@@ -1179,7 +1179,7 @@ defmodule Bonfire.Boundaries.Acls do
       {:ok, acl}
     else
       {:error, :not_found} ->
-        if Bonfire.Boundaries.can?(current_account(opts) || caretaker, :assign, :instance,
+        if Bonfire.Boundaries.can?(current_account_or_id(opts) || caretaker, :assign, :instance,
              ensure_admin_check: true
            ),
            do:

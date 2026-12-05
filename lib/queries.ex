@@ -108,7 +108,7 @@ defmodule Bonfire.Boundaries.Queries do
 
             :admins ->
               agent =
-                Common.Utils.current_user_or_id(opts) || Common.Utils.current_account(opts)
+                Common.Utils.current_user_or_id(opts) || Common.Utils.current_account_or_id(opts)
 
               accounts_module = Bonfire.Common.Extend.maybe_module(Bonfire.Me.Accounts)
 
@@ -131,7 +131,7 @@ defmodule Bonfire.Boundaries.Queries do
 
             _false ->
               agent =
-                Common.Utils.current_user_or_id(opts) || Common.Utils.current_account(opts)
+                Common.Utils.current_user_or_id(opts) || Common.Utils.current_account_or_id(opts)
 
               Bonfire.Boundaries.Queries.boundarise_query(
                 query,

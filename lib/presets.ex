@@ -448,15 +448,6 @@ defmodule Bonfire.Boundaries.Presets do
     matched || List.last(membership_slugs) || "invite_only"
   end
 
-  @doc """
-  Looks up metadata for a preset value.
-
-  Handles the shapes `{slug, _}`, `slug` (binary), `%{slug: slug}`, and
-  circle/ACL tuples that already carry their own icon data (returns `nil` for
-  those so the caller falls through to its own rendering logic).
-
-  Returns `nil` when no config entry is found.
-  """
   # Returns the first membership slug whose ACL IDs include acl_id, or nil.
   defp match_membership_slug(nil, _slugs), do: nil
 
@@ -499,6 +490,15 @@ defmodule Bonfire.Boundaries.Presets do
     end
   end
 
+  @doc """
+  Looks up metadata for a preset value.
+
+  Handles the shapes `{slug, _}`, `slug` (binary), `%{slug: slug}`, and
+  circle/ACL tuples that already carry their own icon data (returns `nil` for
+  those so the caller falls through to its own rendering logic).
+
+  Returns `nil` when no config entry is found.
+  """
   # Circle/ACL with its own icon — don't override with config
   def for_preset({_id, %{icon: _}}), do: nil
   def for_preset({id, _name}), do: Map.get(all(), id)

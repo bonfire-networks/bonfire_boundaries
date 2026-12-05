@@ -77,19 +77,20 @@ defmodule Bonfire.Boundaries.Blocks do
     block(user_or_instance_to_block, block_type, Keyword.put(opts, :scope, :instance_wide))
   end
 
-  @doc """
-  Blocks a remote instance.
-
-  ## Block for current user
-
-      iex> Bonfire.Boundaries.Blocks.remote_instance_block("example.com", :silence, current_user)
-      {:ok, "Blocked"}
-
-  ## Block for everyone on the instance (as an admin/mod)
-
-      iex> Bonfire.Boundaries.Blocks.remote_instance_block("example.com", :silence, :instance_wide)
-      {:ok, "Blocked"}
-  """
+  # TODO: restore this doc together with `remote_instance_block/3` below, which is commented out and so no longer exists to document
+  # @doc """
+  # Blocks a remote instance.
+  #
+  # ## Block for current user
+  #
+  #     iex> Bonfire.Boundaries.Blocks.remote_instance_block("example.com", :silence, current_user)
+  #     {:ok, "Blocked"}
+  #
+  # ## Block for everyone on the instance (as an admin/mod)
+  #
+  #     iex> Bonfire.Boundaries.Blocks.remote_instance_block("example.com", :silence, :instance_wide)
+  #     {:ok, "Blocked"}
+  # """
 
   # def remote_instance_block(display_hostname, block_type, scope) do
   #   with {:ok, circle} <- Bonfire.Boundaries.Circles.get_or_create(display_hostname, Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle()) do
@@ -395,7 +396,7 @@ defmodule Bonfire.Boundaries.Blocks do
   # Telling their server rides on the SAME opt-in as severing the follow, because they are two halves of one choice: both reach further than our own instance can, and both are noticeable. Removing someone from our followers stops us addressing them; telling their server is what can stop a post it has ALREADY received from being shown to them, which is the case a shared inbox leaves open.
   #
   # Only for a remote person. Blocking a local one is enforced by our own boundaries, so there is nobody to tell. Except a block on behalf of a group (`on_behalf_of:`), which is for the group's followers on other instances as much as for the person's, so it goes out whoever is blocked; the scope goes along, so `ap_publish_activity/4` sends it from whoever acted.
-  defp maybe_federate_block(me, user_or_instance_to_block, verb \\ :block, scope \\ []) do
+  defp maybe_federate_block(me, user_or_instance_to_block, verb, scope) do
     object = load_for_locality_check(user_or_instance_to_block)
     on_behalf_of_group? = not is_nil(e(scope, :acting_user, nil))
 
@@ -1232,17 +1233,6 @@ defmodule Bonfire.Boundaries.Blocks do
     |> Enum.uniq()
   end
 
-  @doc """
-  Lists blocked users or instances for a given block type and scope
-
-  ## Examples
-
-      iex> Bonfire.Boundaries.Blocks.list(:ghost, :instance_wide)
-      [%{id: "123", type: :ghost}, %{id: "456", type: :ghost}]
-
-      iex> Bonfire.Boundaries.Blocks.list(:silence, current_user: user)
-      [%{id: "789", type: :silence}]
-  """
   @doc "Counts subjects in instance-wide block circles."
   def count_blocked(:instance_wide, block_type \\ :any) do
     import Ecto.Query
@@ -1256,6 +1246,17 @@ defmodule Bonfire.Boundaries.Blocks do
     |> repo().one() || 0
   end
 
+  @doc """
+  Lists blocked users or instances for a given block type and scope
+
+  ## Examples
+
+      iex> Bonfire.Boundaries.Blocks.list(:ghost, :instance_wide)
+      [%{id: "123", type: :ghost}, %{id: "456", type: :ghost}]
+
+      iex> Bonfire.Boundaries.Blocks.list(:silence, current_user: user)
+      [%{id: "789", type: :silence}]
+  """
   def list(block_type, :instance_wide) do
     instance_wide_circles(types_blocked(block_type))
     |> Bonfire.Boundaries.Circles.list_by_ids()

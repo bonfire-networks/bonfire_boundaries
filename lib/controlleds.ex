@@ -367,7 +367,7 @@ defmodule Bonfire.Boundaries.Controlleds do
     )
   end
 
-  defp list_on_objects_by_verb_q(objects, verbs, value \\ true) do
+  defp list_on_objects_by_verb_q(objects, verbs, value) do
     list_objects_q(objects)
     |> proload(
       acl: [
