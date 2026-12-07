@@ -1,0 +1,1406 @@
+#  This file is a PO Template file.
+# 
+#  "msgid"s here are often extracted from source code.
+#  Add new messages manually only if they're dynamic
+#  messages that can't be statically extracted.
+# 
+#  Run "mix gettext.extract" to bring this file up to
+#  date. Leave "msgstr"s empty as changing them here has no
+#  effect: edit them in PO (.po) files instead.
+# 
+# Translators:
+# Bert Stavenuiter, 2026
+# 
+msgid ""
+msgstr ""
+"Last-Translator: Bert Stavenuiter, 2026\n"
+"Language-Team: Dutch (Netherlands) (https://app.transifex.com/bonfire/teams/138385/nl_NL/)\n"
+"Language: nl_NL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/runtime_config.ex:197
+#, elixir-autogen, elixir-format
+msgid "Add, edit or remove boundaries"
+msgstr "Begrenzingen toevoegen, bewerken of verwijderen"
+
+#: lib/runtime_config.ex:441
+#, elixir-autogen, elixir-format
+msgid "Administer"
+msgstr ""
+
+#: lib/runtime_config.ex:100
+#, elixir-autogen, elixir-format
+msgid "Annotate"
+msgstr ""
+
+#: lib/runtime_config.ex:102
+#, elixir-autogen, elixir-format
+msgid "Annotate a video or other content"
+msgstr ""
+
+#: lib/runtime_config.ex:1553
+#, elixir-autogen, elixir-format
+msgid "Any local user can post and interact"
+msgstr ""
+
+#: lib/runtime_config.ex:1382 lib/runtime_config.ex:1538
+#, elixir-autogen, elixir-format
+msgid "Anyone"
+msgstr "Iedereen"
+
+#: lib/runtime_config.ex:1443
+#, elixir-autogen, elixir-format
+msgid ""
+"Anyone (including guests) can see and read the group on this instance; not "
+"federated"
+msgstr ""
+"Iedereen (inclusief gasten) kan de groep op deze (virtuele) server zien en "
+"lezen; niet gefedereerd"
+
+#: lib/runtime_config.ex:1435
+#, elixir-autogen, elixir-format
+msgid "Anyone (including guests) can see and read the group; federated"
+msgstr ""
+
+#: lib/runtime_config.ex:1384
+#, elixir-autogen, elixir-format
+msgid "Anyone (including remote users) can join freely"
+msgstr "Iedereen (ook externe gebruikers) kan vrij deelnemen"
+
+#: lib/runtime_config.ex:1540
+#, elixir-autogen, elixir-format
+msgid "Anyone (including remote users) can post and interact"
+msgstr "Iedereen (ook externe gebruikers) kan berichten plaatsen en reageren"
+
+#: lib/runtime_config.ex:1404
+#, elixir-autogen, elixir-format
+msgid "Anyone can request to join; a moderator approves"
+msgstr ""
+"Iedereen kan een verzoek indienen om deel te nemen; een moderator keurt het "
+"goed"
+
+#: lib/runtime_config.ex:732
+#, elixir-autogen, elixir-format
+msgid "Anyone in the fediverse"
+msgstr ""
+
+#: lib/runtime_config.ex:722
+#, elixir-autogen, elixir-format
+msgid "Anyone on the internet"
+msgstr ""
+
+#: lib/runtime_config.ex:1390
+#, elixir-autogen, elixir-format
+msgid "Anyone on this instance can join freely"
+msgstr "Iedereen op deze (virtuele) server kan meedoen"
+
+#: lib/runtime_config.ex:1463
+#, elixir-autogen, elixir-format
+msgid ""
+"Anyone on this instance can read with a direct link; not listed; not "
+"federated"
+msgstr ""
+"Iedereen op deze  (virtuele) server kan lezen met een directe link; niet "
+"vermeld in lijsten; niet gefedereerd"
+
+#: lib/runtime_config.ex:1479
+#, elixir-autogen, elixir-format
+msgid "Anyone on this instance can see and read the group"
+msgstr "Iedereen op deze (virtuele) server kan de groep zien en lezen"
+
+#: lib/runtime_config.ex:683
+#, elixir-autogen, elixir-format
+msgid "Archipelago"
+msgstr "Archipelago"
+
+#: lib/runtime_config.ex:202
+#, elixir-autogen, elixir-format
+msgid "Assign"
+msgstr "Toewijzen"
+
+#: lib/runtime_config.ex:204
+#, elixir-autogen, elixir-format
+msgid "Assign roles or tasks"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/settings/user/import_status
+#: lib/import_ops.ex:15 lib/runtime_config.ex:223
+#, elixir-autogen, elixir-format
+msgid "Block"
+msgstr "Blokkeer"
+
+#: lib/runtime_config.ex:35
+#, elixir-autogen, elixir-format
+msgid "Bookmark"
+msgstr "Bladwijzer"
+
+#: lib/runtime_config.ex:37
+#, elixir-autogen, elixir-format
+msgid "Bookmark an object (only visible to you)"
+msgstr ""
+
+#: lib/runtime_config.ex:47
+#, elixir-autogen, elixir-format
+msgid "Boost"
+msgstr "Delen"
+
+#: lib/runtime_config.ex:49
+#, elixir-autogen, elixir-format
+msgid "Boost an object (and notify the author)"
+msgstr "Een object delen (en de auteur op de hoogte stellen)"
+
+#: lib/runtime_config.ex:418
+#, elixir-autogen, elixir-format
+msgid "Can read with a direct link but not found in listings or feeds"
+msgstr ""
+"Te lezen met een directe link maar niet te vinden in lijsten of tijdlijnen"
+
+#: lib/runtime_config.ex:410
+#, elixir-autogen, elixir-format
+msgid "Can see the group exists and react, but not read content"
+msgstr ""
+
+#: lib/runtime_config.ex:402
+#, elixir-autogen, elixir-format
+msgid "Can see, read, and interact with content"
+msgstr "Kan inhoud zien, lezen en erop raageren"
+
+#: lib/runtime_config.ex:232
+#, elixir-autogen, elixir-format
+msgid "Change general settings"
+msgstr ""
+
+#: lib/runtime_config.ex:1353
+#, elixir-autogen, elixir-format
+msgid "Circles"
+msgstr "Kringen"
+
+#: lib/runtime_config.ex:686
+#, elixir-autogen, elixir-format
+msgid "Coming soon: requires archipelago feature"
+msgstr "Binnenkort: vereist de Archipelago-functie"
+
+#: lib/runtime_config.ex:1492 lib/runtime_config.ex:1510
+#: lib/runtime_config.ex:1639 lib/runtime_config.ex:1653
+#, elixir-autogen, elixir-format
+msgid "Coming soon: requires groups federation"
+msgstr "Binnenkort: vereist federatie van groepen"
+
+#: lib/runtime_config.ex:230
+#, elixir-autogen, elixir-format
+msgid "Configure"
+msgstr "Configureren"
+
+#: lib/runtime_config.ex:154
+#, elixir-autogen, elixir-format
+msgid "Create"
+msgstr "Aanmaken"
+
+#: lib/runtime_config.ex:156
+#, elixir-autogen, elixir-format
+msgid "Create a post or other object"
+msgstr ""
+
+#: lib/runtime_config.ex:983
+#, elixir-autogen, elixir-format
+msgid "Custom boundary"
+msgstr "Aangepaste begrenzing"
+
+#: lib/runtime_config.ex:166
+#, elixir-autogen, elixir-format
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: lib/runtime_config.ex:168
+#, elixir-autogen, elixir-format
+msgid "Delete an object"
+msgstr ""
+
+#: lib/runtime_config.ex:188
+#, elixir-autogen, elixir-format
+msgid "Describe"
+msgstr ""
+
+#: lib/runtime_config.ex:409
+#, elixir-autogen, elixir-format
+msgid "Discoverable"
+msgstr "Vindbaar"
+
+#: lib/runtime_config.ex:25
+#, elixir-autogen, elixir-format
+msgid "Discoverable in lists (like feeds)"
+msgstr "Te ontdekken in lijsten (zoals tijdlijnen)"
+
+#: lib/runtime_config.ex:160 lib/runtime_config.ex:428
+#, elixir-autogen, elixir-format
+msgid "Edit"
+msgstr "Bewerken"
+
+#: lib/runtime_config.ex:190
+#, elixir-autogen, elixir-format
+msgid "Edit info and metadata, eg. thread titles"
+msgstr "Info en metadata bewerken, bijv. titels van discussies"
+
+#: lib/runtime_config.ex:183
+#, elixir-autogen, elixir-format
+msgid "Enable/disable extensions or features"
+msgstr ""
+
+#: lib/runtime_config.ex:825 lib/runtime_config.ex:829
+#, elixir-autogen, elixir-format
+msgid "Everyone may read"
+msgstr ""
+
+#: lib/runtime_config.ex:963
+#, elixir-autogen, elixir-format
+msgid "Everyone may read and react (but not boost or discover)"
+msgstr "Iedereen mag lezen en reageren (maar niet boosten of ontdekken)"
+
+#: lib/runtime_config.ex:951
+#, elixir-autogen, elixir-format
+msgid "Everyone may request (eg. to join)"
+msgstr "Iedereen kan een verzoek indienen (bijv. om deel te nemen)"
+
+#: lib/runtime_config.ex:955
+#, elixir-autogen, elixir-format
+msgid "Everyone may see and interact (but not read)"
+msgstr "Iedereen kan zien en reageren (maar niet lezen)"
+
+#: lib/runtime_config.ex:821
+#, elixir-autogen, elixir-format
+msgid "Everyone may see and read"
+msgstr ""
+
+#: lib/runtime_config.ex:967
+#, elixir-autogen, elixir-format
+msgid "Everyone may see, read and interact"
+msgstr "Iedereen kan zien, lezen en reageren"
+
+#: lib/runtime_config.ex:1690
+#, elixir-autogen, elixir-format
+msgid "Everyone on this instance."
+msgstr "Iedereen op deze (virtuele) server."
+
+#: lib/runtime_config.ex:53
+#, elixir-autogen, elixir-format
+msgid "Flag"
+msgstr ""
+
+#: lib/runtime_config.ex:56
+#, elixir-autogen, elixir-format
+msgid ""
+"Flag an object for a moderator to review (please note that anyone who can "
+"see or read something can flag it anyway)"
+msgstr ""
+
+#: lib/runtime_config.ex:130
+#, elixir-autogen, elixir-format
+msgid "Follow"
+msgstr "Volg"
+
+#: lib/runtime_config.ex:132
+#, elixir-autogen, elixir-format
+msgid "Follow a user or thread or whatever"
+msgstr "Volg een gebruiker of discussie of wat dan ook"
+
+#: lib/runtime_config.ex:1712
+#, elixir-autogen, elixir-format
+msgid "Follows"
+msgstr ""
+
+#: lib/runtime_config.ex:1715
+#, elixir-autogen, elixir-format
+msgid "Follows: people who I follow may read, like, boost and reply."
+msgstr ""
+"Volgers: mensen die ik volg mogen lezen, liken, boosten en antwoorden."
+
+#: lib/runtime_config.ex:401
+#, elixir-autogen, elixir-format
+msgid "Fully visible"
+msgstr ""
+
+#: lib/runtime_config.ex:1354
+#, elixir-autogen, elixir-format
+msgid "Ghosted"
+msgstr "Genegeerd"
+
+#: lib/runtime_config.ex:195
+#, elixir-autogen, elixir-format
+msgid "Grant"
+msgstr "Toekennen"
+
+#: lib/runtime_config.ex:699 lib/runtime_config.ex:1561
+#: lib/runtime_config.ex:1669
+#, elixir-autogen, elixir-format
+msgid "Group moderators only"
+msgstr "Alleen groepsmoderatoren"
+
+#. URLs: https://campground.bonfire.cafe/post/01M941YVGZH8KGXJM3QFX9ZQEK
+#. https://campground.bonfire.cafe/post/01M941YTPE0F7VM5JGPJ82RCSJ
+#. https://campground.bonfire.cafe/post/01M941YNY6KFRAC330ZVHXF0V1
+#. https://campground.bonfire.cafe/post/01M968G9MB1P0ZVY87CYGWNBDA
+#: lib/blocks.ex:790
+#, elixir-autogen, elixir-format
+msgid "Hidden"
+msgstr ""
+
+#: lib/runtime_config.ex:1568
+#, elixir-autogen, elixir-format
+msgid "How visible are posts by default?"
+msgstr ""
+
+#: lib/runtime_config.ex:992
+#, elixir-autogen, elixir-format
+msgid "I may administer"
+msgstr "Ik mag beheren"
+
+#: lib/runtime_config.ex:754
+#, elixir-autogen, elixir-format
+msgid "Instance Admins"
+msgstr "(Virtuele) server beheerders"
+
+#: lib/runtime_config.ex:760
+#, elixir-autogen, elixir-format
+msgid "Instance Moderators"
+msgstr "(Virtuele) server beheerders"
+
+#: lib/runtime_config.ex:796
+#, elixir-autogen, elixir-format
+msgid "Instances and actors I allow to federate with me"
+msgstr "Servers en actoren die met mij mogen federeren"
+
+#: lib/runtime_config.ex:209
+#, elixir-autogen, elixir-format
+msgid "Invite"
+msgstr ""
+
+#: lib/runtime_config.ex:1408
+#, elixir-autogen, elixir-format
+msgid "Invite only"
+msgstr ""
+
+#: lib/runtime_config.ex:136
+#, elixir-autogen, elixir-format
+msgid "Join"
+msgstr "Lid worden"
+
+#: lib/runtime_config.ex:138
+#, elixir-autogen, elixir-format
+msgid "Join a group or community as a member"
+msgstr "Word lid van een groep of community"
+
+#: lib/runtime_config.ex:211
+#, elixir-autogen, elixir-format
+msgid "Join without invitation and invite others"
+msgstr "Deelnemen zonder uitnodiging en anderen uitnodigen"
+
+#: lib/runtime_config.ex:124
+#, elixir-autogen, elixir-format
+msgid "Label"
+msgstr "Label"
+
+#: lib/runtime_config.ex:41
+#, elixir-autogen, elixir-format
+msgid "Like"
+msgstr "Like"
+
+#: lib/runtime_config.ex:43
+#, elixir-autogen, elixir-format
+msgid "Like an object (and notify the author)"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/settings/user/bonfire_ui_boundaries
+#: lib/presets.ex:168 lib/runtime_config.ex:1688
+#, elixir-autogen, elixir-format
+msgid "Local"
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/circle/01M8YC95HACCJZDQCC8JPCVV6X
+#. https://campground.bonfire.cafe/circle/01M8YC1QA08V8AHYT342TX0CMB
+#. https://campground.bonfire.cafe/circle/01M8YC1NG26KM072FYYTYA2MEF
+#. https://campground.bonfire.cafe/post/01M8YBW7WBJNQXHW6EF9S3QJZX
+#: lib/presets.ex:376 lib/presets.ex:408 lib/presets.ex:408
+#, elixir-autogen, elixir-format
+msgid "Local Instance"
+msgstr "Lokale server"
+
+#: lib/runtime_config.ex:811
+#, elixir-autogen, elixir-format
+msgid "Local instance roles & boundaries"
+msgstr "Rollen en grenzen op de lokale server"
+
+#: lib/runtime_config.ex:727
+#, elixir-autogen, elixir-format
+msgid "Local users"
+msgstr ""
+
+#: lib/runtime_config.ex:1515
+#, elixir-autogen, elixir-format
+msgid "Local users can read with a direct link; not listed"
+msgstr ""
+"Lokale gebruikers kunnen lezen met een directe link; niet geregistreerd"
+
+#: lib/runtime_config.ex:916
+#, elixir-autogen, elixir-format
+msgid "Local users may contribute"
+msgstr ""
+
+#: lib/runtime_config.ex:935
+#, elixir-autogen, elixir-format
+msgid "Local users may follow"
+msgstr "Lokale gebruikers kunnen volgen"
+
+#: lib/runtime_config.ex:939
+#, elixir-autogen, elixir-format
+msgid "Local users may join"
+msgstr "Lokale gebruikers kunnen lid worden"
+
+#: lib/runtime_config.ex:903
+#, elixir-autogen, elixir-format
+msgid "Local users may read and interact"
+msgstr ""
+
+#: lib/runtime_config.ex:907
+#, elixir-autogen, elixir-format
+msgid "Local users may read, interact and reply"
+msgstr ""
+
+#: lib/runtime_config.ex:895
+#, elixir-autogen, elixir-format
+msgid "Local users may read, reply and interact (but not boost)"
+msgstr ""
+"Lokale gebruikers kunnen berichten lezen, beantwoorden en reageren (maar "
+"niet delen)"
+
+#: lib/runtime_config.ex:931
+#, elixir-autogen, elixir-format
+msgid "Local users may see"
+msgstr "Lokale gebruikers kunnen inzien"
+
+#: lib/runtime_config.ex:959
+#, elixir-autogen, elixir-format
+msgid "Local users may see and interact (but not read)"
+msgstr "Lokale gebruikers kunnen inzien en reageren (maar niet lezen)"
+
+#: lib/runtime_config.ex:971
+#, elixir-autogen, elixir-format
+msgid "Local users may see, read and interact"
+msgstr "Lokale gebruikers kunnen inzien, lezen en reageren"
+
+#: lib/runtime_config.ex:1691
+#, elixir-autogen, elixir-format
+msgid "Local: everyone on this instance can see, interact, and reply."
+msgstr ""
+"Lokaal: iedereen op deze (virtuele) server inzien, reageren en antwoorden."
+
+#. URLs: https://campground.bonfire.cafe/post/01M941YRMK3KA3HAWRV2M4PJ8W
+#. https://campground.bonfire.cafe/group/Kutch_Wunsch_and_Morissette
+#. https://campground.bonfire.cafe/group/O_Keefe_Kris_and_Hoeger
+#. https://campground.bonfire.cafe/post/01M968G71B8R7Y2RP98KWZ3VQ9
+#: lib/blocks.ex:788
+#, elixir-autogen, elixir-format
+msgid "Locked"
+msgstr "Vergrendeld"
+
+#: lib/runtime_config.ex:225
+#, elixir-autogen, elixir-format
+msgid "Manage blocks"
+msgstr ""
+
+#: lib/runtime_config.ex:216
+#, elixir-autogen, elixir-format
+msgid "Mediate"
+msgstr ""
+
+#: lib/runtime_config.ex:106
+#, elixir-autogen, elixir-format
+msgid "Mention"
+msgstr ""
+
+#: lib/runtime_config.ex:108
+#, elixir-autogen, elixir-format
+msgid "Mention a user or object (and notify them)"
+msgstr "Een gebruiker of object vermelden (en breng deze op de hoogte)"
+
+#. URLs: https://campground.bonfire.cafe/discussion/01M8YBTTDS051TBYBZN2J5H6ST
+#. https://campground.bonfire.cafe/group/Trail_runners/topic/Race_reports
+#. https://campground.bonfire.cafe/group/Local_preview
+#. https://campground.bonfire.cafe/group/Trail_runners
+#: lib/presets.ex:171 lib/presets.ex:377 lib/presets.ex:409 lib/presets.ex:418
+#: lib/runtime_config.ex:1706
+#, elixir-autogen, elixir-format
+msgid "Mentions"
+msgstr ""
+
+#: lib/runtime_config.ex:1709
+#, elixir-autogen, elixir-format
+msgid "Mentions: anyone mentioned will be able to see, interact, and reply."
+msgstr ""
+"Vermeldingen: iedereen die vermeld wordt, kan dit zien, erop reageren en "
+"antwoorden."
+
+#: lib/runtime_config.ex:112
+#, elixir-autogen, elixir-format
+msgid "Message"
+msgstr ""
+
+#: lib/runtime_config.ex:815
+#, elixir-autogen, elixir-format
+msgid "Moderators may manage"
+msgstr "Moderators kunnen het volgende beheren"
+
+#: lib/runtime_config.ex:162
+#, elixir-autogen, elixir-format
+msgid "Modify the contents of an existing object"
+msgstr ""
+
+#: lib/runtime_config.ex:1402
+#, elixir-autogen, elixir-format
+msgid "On request"
+msgstr ""
+
+#: lib/runtime_config.ex:1558
+#, elixir-autogen, elixir-format
+msgid "Only group members can post and interact"
+msgstr "Alleen groepsleden kunnen berichten plaatsen en reageren"
+
+#: lib/runtime_config.ex:1563
+#, elixir-autogen, elixir-format
+msgid "Only group moderators can post; members can read and react"
+msgstr ""
+"Alleen groepsmoderatoren kunnen berichten plaatsen; leden kunnen lezen en "
+"reageren"
+
+#: lib/runtime_config.ex:1521
+#, elixir-autogen, elixir-format
+msgid "Only members can see or read the group"
+msgstr ""
+
+#: lib/runtime_config.ex:1410
+#, elixir-autogen, elixir-format
+msgid "Only moderators can add members"
+msgstr ""
+
+#: lib/runtime_config.ex:1708
+#, elixir-autogen, elixir-format
+msgid "Only people you @mention."
+msgstr "Alleen mensen die je @vermeldt"
+
+#: lib/runtime_config.ex:1714
+#, elixir-autogen, elixir-format
+msgid "Only people you follow."
+msgstr ""
+
+#: lib/runtime_config.ex:1720
+#, elixir-autogen, elixir-format
+msgid "Only you."
+msgstr ""
+
+#: lib/runtime_config.ex:780
+#, elixir-autogen, elixir-format
+msgid "People I am following"
+msgstr ""
+
+#: lib/runtime_config.ex:786
+#, elixir-autogen, elixir-format
+msgid "People I am ghosting"
+msgstr "Mensen die ik ghost"
+
+#: lib/runtime_config.ex:791
+#, elixir-autogen, elixir-format
+msgid "People I am silencing"
+msgstr "Mensen die ik op stil heb gezet"
+
+#: lib/runtime_config.ex:1013
+#, elixir-autogen, elixir-format
+msgid "People I ghosted cannot see me"
+msgstr "Mensen die ik heb geghost, kunnen me niet zien"
+
+#: lib/runtime_config.ex:1018
+#, elixir-autogen, elixir-format
+msgid "People I silenced aren't discoverable by me"
+msgstr "Mensen die ik op stil heb gezet zijn niet vindbaar voor mij"
+
+#: lib/runtime_config.ex:1006
+#, elixir-autogen, elixir-format
+msgid "People must request to follow"
+msgstr ""
+
+#: lib/runtime_config.ex:801
+#, elixir-autogen, elixir-format
+msgid "People silencing me"
+msgstr "Mensen die mij op stil hebben gezet"
+
+#: lib/runtime_config.ex:975
+#, elixir-autogen, elixir-format
+msgid "People who I follow may read, interact, and reply"
+msgstr "Mensen die ik volg mogen lezen, reageren en antwoorden"
+
+#: lib/runtime_config.ex:774
+#, elixir-autogen, elixir-format
+msgid "People who follow me"
+msgstr ""
+
+#: lib/runtime_config.ex:1023
+#, elixir-autogen, elixir-format
+msgid "People who silenced me cannot discover me"
+msgstr "Ik ben niet vindbaar voor mensen die mij op stil hebben gezet "
+
+#: lib/runtime_config.ex:148
+#, elixir-autogen, elixir-format
+msgid "Pin"
+msgstr "Pincode"
+
+#: lib/runtime_config.ex:150
+#, elixir-autogen, elixir-format
+msgid "Pin something to highlight it"
+msgstr "Zet een speld om iets te benadrukken"
+
+#: lib/runtime_config.ex:1609
+#, elixir-autogen, elixir-format
+msgid "Post appears in feeds but full content is members-only; not federated"
+msgstr ""
+"Bericht verschijnt in feeds maar volledige inhoud is alleen voor leden; niet"
+" gefedereerd"
+
+#: lib/runtime_config.ex:1644
+#, elixir-autogen, elixir-format
+msgid "Post appears in local feeds but full content is members-only"
+msgstr ""
+"Bericht verschijnt in lokale feeds maar volledige inhoud is alleen voor "
+"leden"
+
+#: lib/runtime_config.ex:1636
+#, elixir-autogen, elixir-format
+msgid "Post appears in public feeds but full content is members-only"
+msgstr ""
+"Bericht verschijnt in openbare feeds maar volledige inhoud is alleen voor "
+"leden"
+
+#: lib/runtime_config.ex:1665
+#, elixir-autogen, elixir-format
+msgid "Posts only visible to group members"
+msgstr ""
+
+#: lib/runtime_config.ex:1594
+#, elixir-autogen, elixir-format
+msgid "Posts visible to anyone including guests and remote users; federated"
+msgstr ""
+
+#: lib/runtime_config.ex:1602
+#, elixir-autogen, elixir-format
+msgid ""
+"Posts visible to anyone on this instance including guests; not federated"
+msgstr ""
+"Berichten zichtbaar voor iedereen op deze (virtuele) server, inclusief "
+"gasten; niet gefedereerd"
+
+#: lib/runtime_config.ex:1630
+#, elixir-autogen, elixir-format
+msgid "Posts visible to logged-in users on this instance"
+msgstr ""
+"Berichten zichtbaar voor ingelogde gebruikers op deze (virtuele) server"
+
+#: lib/runtime_config.ex:1570
+#, elixir-autogen, elixir-format
+msgid ""
+"Pre-fills the boundary selector when posting in the group. Authors can still"
+" change it. Affects future posts only."
+msgstr ""
+"De grenskiezer wordt vooraf ingevuld bij het plaatsen van berichten in de "
+"groep. Auteurs kunnen het nog steeds wijzigen. Alleen van invloed op "
+"toekomstige berichten."
+
+#: lib/runtime_config.ex:1642
+#, elixir-autogen, elixir-format
+msgid "Preview (local)"
+msgstr ""
+
+#: lib/runtime_config.ex:1606 lib/runtime_config.ex:1634
+#, elixir-autogen, elixir-format
+msgid "Preview (public)"
+msgstr ""
+
+#: lib/presets.ex:174 lib/presets.ex:431 lib/runtime_config.ex:1718
+#, elixir-autogen, elixir-format
+msgid "Private"
+msgstr ""
+
+#: lib/runtime_config.ex:1721
+#, elixir-autogen, elixir-format
+msgid "Private: only visible to the creator and/or caretaker."
+msgstr ""
+
+#. URLs: https://campground.bonfire.cafe/notifications
+#. https://campground.bonfire.cafe/@Carter_Walker
+#. https://campground.bonfire.cafe/post/01M8YBPKQFGY2QDVTFMK7SVY3F
+#. https://campground.bonfire.cafe/@Altenwerth_Hintz
+#: lib/presets.ex:165 lib/presets.ex:374 lib/presets.ex:407 lib/presets.ex:407
+#: lib/runtime_config.ex:678 lib/runtime_config.ex:1440
+#: lib/runtime_config.ex:1599 lib/runtime_config.ex:1679
+#, elixir-autogen, elixir-format
+msgid "Public"
+msgstr ""
+
+#: lib/runtime_config.ex:673 lib/runtime_config.ex:1433
+#: lib/runtime_config.ex:1591
+#, elixir-autogen, elixir-format
+msgid "Public (federated)"
+msgstr "Openbaar (gefedereerd)"
+
+#: lib/runtime_config.ex:1460
+#, elixir-autogen, elixir-format
+msgid "Public, unlisted"
+msgstr "Publiek, niet vermeld in lijsten"
+
+#: lib/runtime_config.ex:1683
+#, elixir-autogen, elixir-format
+msgid ""
+"Public: visible to everyone. People on the fediverse can see, interact, and "
+"reply."
+msgstr ""
+"Publiek: zichtbaar voor iedereen. Mensen op het fediverse kunnen dit zien, "
+"met elkaar communiceren en antwoorden."
+
+#: lib/runtime_config.ex:834
+#, elixir-autogen, elixir-format
+msgid "Publicly discoverable and readable"
+msgstr ""
+
+#: lib/runtime_config.ex:852
+#, elixir-autogen, elixir-format
+msgid "Publicly readable, but not necessarily discoverable"
+msgstr "Openbaar leesbaar, maar niet per se vindbaar"
+
+#: lib/runtime_config.ex:94
+#, elixir-autogen, elixir-format
+msgid "Quote"
+msgstr "Citeer"
+
+#: lib/runtime_config.ex:96
+#, elixir-autogen, elixir-format
+msgid "Quote a post or activity"
+msgstr ""
+
+#: lib/runtime_config.ex:29 lib/runtime_config.ex:395
+#, elixir-autogen, elixir-format
+msgid "Read"
+msgstr "Gelezen"
+
+#: lib/runtime_config.ex:1659
+#, elixir-autogen, elixir-format
+msgid "Readable via direct link for local users, not in feeds, no boosting"
+msgstr ""
+"Leesbaar via directe link voor lokale gebruikers, niet in tijdlijnen, geen "
+"gedeelde berichten"
+
+#: lib/runtime_config.ex:1616
+#, elixir-autogen, elixir-format
+msgid "Readable via direct link on this instance, not in feeds, no boosting"
+msgstr ""
+"Leesbaar via directe link op deze (virtuele) server, niet in feeds, geen "
+"boosting"
+
+#: lib/runtime_config.ex:1650
+#, elixir-autogen, elixir-format
+msgid "Readable via direct link, not in feeds, no boosting"
+msgstr ""
+"Leesbaar via directe link, niet in tijdlijnen, geen gedeelde berichten"
+
+#: lib/runtime_config.ex:1507
+#, elixir-autogen, elixir-format
+msgid "Readable with a direct link, not shown in listings"
+msgstr ""
+
+#: lib/runtime_config.ex:31
+#, elixir-autogen, elixir-format
+msgid "Readable/visible (if you can see or have a direct link)"
+msgstr "Leesbaar/zichtbaar (als je het kunt zien of een directe link hebt)"
+
+#: lib/runtime_config.ex:876
+#, elixir-autogen, elixir-format
+msgid "Remote actors may contribute"
+msgstr "Mensen op afstand kunnen bijdragen"
+
+#: lib/runtime_config.ex:862
+#, elixir-autogen, elixir-format
+msgid "Remote actors may read and interact"
+msgstr "Mensen op afstand kunnen lezen en communiceren"
+
+#: lib/runtime_config.ex:866
+#, elixir-autogen, elixir-format
+msgid "Remote actors may read, interact and reply"
+msgstr "Mensen op afstand kunnen lezen, communiceren en antwoorden"
+
+#: lib/runtime_config.ex:88
+#, elixir-autogen, elixir-format
+msgid "Reply"
+msgstr ""
+
+#: lib/runtime_config.ex:90
+#, elixir-autogen, elixir-format
+msgid "Reply to an activity or post"
+msgstr ""
+
+#: lib/runtime_config.ex:17
+#, elixir-autogen, elixir-format
+msgid "Request"
+msgstr ""
+
+#: lib/runtime_config.ex:19
+#, elixir-autogen, elixir-format
+msgid "Request permission for another verb (eg. request to follow)"
+msgstr ""
+"Rechten aanvragen voor een andere handeling (bijv. verzoek om te volgen)"
+
+#: lib/runtime_config.ex:142
+#, elixir-autogen, elixir-format
+msgid "Schedule"
+msgstr "Inplannen"
+
+#: lib/runtime_config.ex:23
+#, elixir-autogen, elixir-format
+msgid "See"
+msgstr "Zien"
+
+#: lib/runtime_config.ex:218
+#, elixir-autogen, elixir-format
+msgid "See flags"
+msgstr "Bekijk vlaggen"
+
+#: lib/runtime_config.ex:114
+#, elixir-autogen, elixir-format
+msgid "Send a message"
+msgstr "Verzend een bericht"
+
+#: lib/runtime_config.ex:144
+#, elixir-autogen, elixir-format
+msgid "Set an expected or desired date"
+msgstr ""
+
+#: lib/runtime_config.ex:126
+#, elixir-autogen, elixir-format
+msgid "Set/update a status or label"
+msgstr ""
+
+#: lib/runtime_config.ex:1355
+#, elixir-autogen, elixir-format
+msgid "Silenced"
+msgstr "Op stil gezet"
+
+#: lib/runtime_config.ex:766
+#, elixir-autogen, elixir-format
+msgid "Suggested Profiles"
+msgstr ""
+
+#: lib/runtime_config.ex:118
+#, elixir-autogen, elixir-format
+msgid "Tag"
+msgstr "Tag"
+
+#: lib/runtime_config.ex:120
+#, elixir-autogen, elixir-format
+msgid "Tag a user or object, or publish in a topic"
+msgstr "Tag een gebruiker of object, of publiceer in een topic"
+
+#: lib/runtime_config.ex:181
+#, elixir-autogen, elixir-format
+msgid "Toggle"
+msgstr "In-/uitschakelen"
+
+#. URLs: https://campground.bonfire.cafe/settings/boundaries
+#. https://campground.bonfire.cafe/post/01M9421J6JX69111BYYMDW8AS6
+#. https://campground.bonfire.cafe/post/01M968T7G96XKQ0MWZ0K1DYVX1
+#. https://campground.bonfire.cafe/post/01M985QZHD4GRHTFTNNA7HKZS2
+#: lib/blocks.ex:791
+#, elixir-autogen, elixir-format
+msgid "Unhidden"
+msgstr ""
+
+#: lib/presets.ex:375 lib/runtime_config.ex:417 lib/runtime_config.ex:1505
+#, elixir-autogen, elixir-format
+msgid "Unlisted"
+msgstr "Niet vermeld"
+
+#. URLs: https://campground.bonfire.cafe/post/01M968K0A9ZHS0S7REWHTZ8RDC
+#. https://campground.bonfire.cafe/post/01M941ZSFF86XPABD3Z5N4XGHD
+#. https://campground.bonfire.cafe/post/01M941YRMK3KA3HAWRV2M4PJ8W
+#. https://campground.bonfire.cafe/group/O_Keefe_Kris_and_Hoeger
+#: lib/blocks.ex:789
+#, elixir-autogen, elixir-format
+msgid "Unlocked"
+msgstr ""
+
+#: lib/runtime_config.ex:679
+#, elixir-autogen, elixir-format
+msgid "Visible on this instance but not sent to the wider fediverse"
+msgstr ""
+"Zichtbaar op deze  (virtuele) server maar niet verzonden naar het grotere "
+"fediverse"
+
+#: lib/runtime_config.ex:695
+#, elixir-autogen, elixir-format
+msgid "Visible only to group members"
+msgstr ""
+
+#: lib/runtime_config.ex:690
+#, elixir-autogen, elixir-format
+msgid "Visible only to users on this instance"
+msgstr "Alleen zichtbaar voor gebruikers op deze (virtuele) server"
+
+#: lib/runtime_config.ex:674
+#, elixir-autogen, elixir-format
+msgid "Visible to everyone including the wider fediverse"
+msgstr "Zichtbaar voor iedereen, inclusief het grotere fediverse"
+
+#: lib/runtime_config.ex:1681
+#, elixir-autogen, elixir-format
+msgid "Visible to everyone."
+msgstr ""
+
+#: lib/runtime_config.ex:891
+#, elixir-autogen, elixir-format
+msgid "Visible to local users"
+msgstr ""
+
+#: lib/runtime_config.ex:684
+#, elixir-autogen, elixir-format
+msgid "Visible to users on trusted linked instances"
+msgstr ""
+"Zichtbaar voor gebruikers op vertrouwde gekoppelde  (virtuele) servers"
+
+#: lib/runtime_config.ex:172
+#, elixir-autogen, elixir-format
+msgid "Vote"
+msgstr ""
+
+#: lib/runtime_config.ex:174
+#, elixir-autogen, elixir-format
+msgid "Vote on something"
+msgstr "Stem op iets"
+
+#: lib/runtime_config.ex:1366
+#, elixir-autogen, elixir-format
+msgid "Who can join?"
+msgstr "Wie kan aansluiten?"
+
+#: lib/runtime_config.ex:1527
+#, elixir-autogen, elixir-format
+msgid "Who can post and interact?"
+msgstr ""
+
+#: lib/runtime_config.ex:1416
+#, elixir-autogen, elixir-format
+msgid "Who can see the group?"
+msgstr ""
+
+#: lib/roles.ex:223
+#, elixir-autogen, elixir-format
+msgid "Can %{verb}"
+msgstr ""
+
+#: lib/roles.ex:227
+#, elixir-autogen, elixir-format
+msgid "Cannot %{verb}"
+msgstr ""
+
+#: lib/runtime_config.ex:510
+#, elixir-autogen, elixir-format
+msgid "Cannot administer"
+msgstr "Kan niet beheren"
+
+#: lib/runtime_config.ex:505
+#, elixir-autogen, elixir-format
+msgid "Cannot contribute"
+msgstr ""
+
+#: lib/runtime_config.ex:494
+#, elixir-autogen, elixir-format
+msgid "Cannot critique"
+msgstr "Kan geen kritiek geven"
+
+#: lib/runtime_config.ex:499
+#, elixir-autogen, elixir-format
+msgid "Cannot curate"
+msgstr ""
+
+#: lib/runtime_config.ex:452
+#, elixir-autogen, elixir-format
+msgid "Cannot discover"
+msgstr ""
+
+#: lib/runtime_config.ex:472
+#, elixir-autogen, elixir-format
+msgid "Cannot interact"
+msgstr ""
+
+#: lib/runtime_config.ex:483
+#, elixir-autogen, elixir-format
+msgid "Cannot participate"
+msgstr ""
+
+#: lib/runtime_config.ex:462
+#, elixir-autogen, elixir-format
+msgid "Cannot react"
+msgstr ""
+
+#: lib/runtime_config.ex:448
+#, elixir-autogen, elixir-format
+msgid "Cannot request"
+msgstr ""
+
+#: lib/runtime_config.ex:467
+#, elixir-autogen, elixir-format
+msgid "Cannot share"
+msgstr ""
+
+#: lib/runtime_config.ex:433
+#, elixir-autogen, elixir-format
+msgid "Contribute"
+msgstr "Bijdragen"
+
+#: lib/runtime_config.ex:426
+#, elixir-autogen, elixir-format
+msgid "Critique"
+msgstr "Kritiek geven"
+
+#: lib/runtime_config.ex:427
+#, elixir-autogen, elixir-format
+msgid "Curate"
+msgstr "Modereren"
+
+#: lib/runtime_config.ex:743
+#, elixir-autogen, elixir-format
+msgid "Local instance-only activities"
+msgstr "Activiteiten die uitsluitend op de lokale server plaatsvinden"
+
+#: lib/runtime_config.ex:738
+#, elixir-autogen, elixir-format
+msgid "Local public activities"
+msgstr ""
+
+#: lib/runtime_config.ex:439
+#, elixir-autogen, elixir-format
+msgid "Moderate"
+msgstr "Modereren"
+
+#: lib/runtime_config.ex:394
+#, elixir-autogen, elixir-format
+msgid "None"
+msgstr "Geen"
+
+#: lib/runtime_config.ex:424
+#, elixir-autogen, elixir-format
+msgid "Participate"
+msgstr ""
+
+#: lib/runtime_config.ex:396
+#, elixir-autogen, elixir-format
+msgid "React"
+msgstr ""
+
+#: lib/runtime_config.ex:748
+#, elixir-autogen, elixir-format
+msgid "Remote public activities"
+msgstr "Externe openbare activiteiten"
+
+#: lib/runtime_config.ex:397
+#, elixir-autogen, elixir-format
+msgid "Share"
+msgstr "Delen"
+
+#: lib/runtime_config.ex:457
+#, elixir-autogen, elixir-format
+msgid "Cannot do anything except ask"
+msgstr "Kan niets anders doen dan het vragen"
+
+#: lib/runtime_config.ex:446
+#, elixir-autogen, elixir-format
+msgid "Cannot do anything, not even ask"
+msgstr "Ik kan helemaal niets doen, zelfs geen vragen stellen"
+
+#: lib/runtime_config.ex:489
+#, elixir-autogen, elixir-format
+msgid "Cannot participate or ask"
+msgstr ""
+
+#: lib/runtime_config.ex:1703
+#, elixir-autogen, elixir-format
+msgid "Coming soon"
+msgstr ""
+
+#: lib/runtime_config.ex:947
+#, elixir-autogen, elixir-format
+msgid "Everyone may follow"
+msgstr "Iedereen mag volgen"
+
+#: lib/runtime_config.ex:943
+#, elixir-autogen, elixir-format
+msgid "Everyone may join"
+msgstr "Iedereen mag lid worden"
+
+#: lib/runtime_config.ex:926
+#, elixir-autogen, elixir-format
+msgid "Local users may contribute, join and ask for more"
+msgstr "Lokale gebruikers kunnen bijdragen, deelnemen en om meer vragen"
+
+#: lib/runtime_config.ex:911
+#, elixir-autogen, elixir-format
+msgid "Local users may read, interact, reply, join and ask for more"
+msgstr ""
+"Lokale gebruikers kunnen berichten lezen, reageren, lid worden en om meer "
+"informatie vragen"
+
+#: lib/runtime_config.ex:1698
+#, elixir-autogen, elixir-format
+msgid "Public, but not promoted."
+msgstr ""
+
+#: lib/runtime_config.ex:838
+#, elixir-autogen, elixir-format
+msgid "Publicly discoverable and readable, and may request more access"
+msgstr "Openbaar vindbaar en leesbaar; er kan om meer toegang worden gevraagd"
+
+#: lib/runtime_config.ex:843
+#, elixir-autogen, elixir-format
+msgid "Publicly discoverable, contents may be hidden"
+msgstr "Openbaar vindbaar; inhoud kan verborgen zijn"
+
+#: lib/runtime_config.ex:847
+#, elixir-autogen, elixir-format
+msgid ""
+"Publicly discoverable, contents may be hidden, and may request more access"
+msgstr ""
+"Openbaar vindbaar; inhoud kan verborgen zijn en er kan om meer toegang "
+"worden gevraagd"
+
+#: lib/runtime_config.ex:857
+#, elixir-autogen, elixir-format
+msgid ""
+"Publicly readable (but not necessarily discoverable), and may request more "
+"access"
+msgstr ""
+"Openbaar leesbaar (maar niet per se vindbaar) en er kan om meer toegang "
+"worden gevraagd"
+
+#: lib/runtime_config.ex:1696
+#, elixir-autogen, elixir-format
+msgid "Quiet public"
+msgstr "Stil publiek"
+
+#: lib/runtime_config.ex:1700
+#, elixir-autogen, elixir-format
+msgid ""
+"Quiet public: anyone can read it, and it may reach your followers, but it "
+"stays out of discovery feeds and search."
+msgstr ""
+"Stil openbaar: iedereen kan het lezen en het kan je volgers bereiken, maar "
+"het verschijnt niet in ontdekkingstijdlijnen en zoekresultaten."
+
+#: lib/runtime_config.ex:886
+#, elixir-autogen, elixir-format
+msgid "Remote actors may contribute, join and ask for more"
+msgstr "Externe deelnemers kunnen bijdragen, deelnemen en om meer vragen"
+
+#: lib/runtime_config.ex:871
+#, elixir-autogen, elixir-format
+msgid "Remote actors may read, interact, reply, follow, join and ask for more"
+msgstr ""
+"Deelnemers op afstand kunnen berichten lezen, reageren, antwoorden, volgen, "
+"lid worden en om meer informatie vragen"
+
+#: lib/runtime_config.ex:899
+#, elixir-autogen, elixir-format
+msgid "Remote actors may read, reply and interact (but not boost)"
+msgstr ""
+"Deelnemers op afstand kunnen berichten lezen, beantwoorden en reageren (maar"
+" niet delen)"
+
+#: lib/runtime_config.ex:1656
+#, elixir-autogen, elixir-format
+msgid "Unlisted (local)"
+msgstr "Niet-vermeld (lokaal)"
+
+#: lib/runtime_config.ex:1613 lib/runtime_config.ex:1648
+#, elixir-autogen, elixir-format
+msgid "Unlisted (public)"
+msgstr "Niet-vermeld (openbaar)"
+
+#: lib/runtime_config.ex:1487
+#, elixir-autogen, elixir-format
+msgid ""
+"Anyone can see the group preview. Access to discussions depends on "
+"membership, participation rules and each post's audience"
+msgstr ""
+"Iedereen kan het groepsvoorbeeld bekijken. Toegang tot gesprekken hangt af "
+"van het lidmaatschap, de deelnameregels en de doelgroep van elk bericht"
+
+#: lib/runtime_config.ex:1454
+#, elixir-autogen, elixir-format
+msgid ""
+"Anyone, including guests, can see the group preview on this instance. Access"
+" to discussions depends on membership, participation rules and each post's "
+"audience; not federated"
+msgstr ""
+"Iedereen, ook gasten, kunnen het groepsvoorbeeld op deze server bekijken. "
+"Toegang tot discussies hangt af van het lidmaatschap, de deelnameregels en "
+"de doelgroep van elk bericht; er is geen federatie."
+
+#: lib/runtime_config.ex:477
+#, elixir-autogen, elixir-format
+msgid "Cannot participate (or more)"
+msgstr "Kan niet (of niet meer) deelnemen"
+
+#: lib/runtime_config.ex:65
+#, elixir-autogen, elixir-format
+msgid "Close a thread to further replies"
+msgstr "Een gesprek sluiten voor verdere reacties"
+
+#: lib/runtime_config.ex:694 lib/runtime_config.ex:1519
+#: lib/runtime_config.ex:1556 lib/runtime_config.ex:1663
+#, elixir-autogen, elixir-format
+msgid "Group members only"
+msgstr ""
+
+#: lib/runtime_config.ex:1499
+#, elixir-autogen, elixir-format
+msgid ""
+"Local users can see the group preview. Access to discussions depends on "
+"membership, participation rules and each post's audience"
+msgstr ""
+"Lokale gebruikers kunnen het voorbeeld van de groep bekijken. Toegang tot "
+"gesprekken hangt af van het lidmaatschap, de deelnameregels en de doelgroep "
+"van elk bericht"
+
+#: lib/runtime_config.ex:921
+#, elixir-autogen, elixir-format
+msgid "Local users may see, read, interact and contribute"
+msgstr ""
+
+#: lib/runtime_config.ex:63
+#, elixir-autogen, elixir-format
+msgid "Lock"
+msgstr ""
+
+#: lib/runtime_config.ex:1671
+#, elixir-autogen, elixir-format
+msgid "Posts only visible to group moderators"
+msgstr ""
+
+#: lib/runtime_config.ex:881
+#, elixir-autogen, elixir-format
+msgid "Remote actors may see, read, interact and contribute"
+msgstr "Externe deelnemers kunnen zien, lezen, reageren en bijdragen"
+
+#: lib/runtime_config.ex:1513
+#, elixir-autogen, elixir-format
+msgid "Unlisted, for users of this instance"
+msgstr "Geen vermelding, voor gebruikers van deze server"
+
+#: lib/runtime_config.ex:689 lib/runtime_config.ex:1388
+#: lib/runtime_config.ex:1477 lib/runtime_config.ex:1551
+#: lib/runtime_config.ex:1628
+#, elixir-autogen, elixir-format
+msgid "Users of this instance"
+msgstr "Gebruikers van deze server"
+
+#: lib/runtime_config.ex:700
+#, elixir-autogen, elixir-format
+msgid "Visible only to group moderators"
+msgstr ""
+
+#: lib/blocks.ex:787 lib/blocks.ex:787 lib/blocks.ex:787
+#, elixir-autogen, elixir-format
+msgid "Could not change it"
+msgstr ""
+
+#: lib/import_ops.ex:17 lib/runtime_config.ex:76
+#, elixir-autogen, elixir-format
+msgid "Ghost"
+msgstr "Ghost"
+
+#: lib/runtime_config.ex:1034
+#, elixir-autogen, elixir-format
+msgid "Hidden from everyone (but still readable by link)"
+msgstr ""
+
+#: lib/runtime_config.ex:82
+#, elixir-autogen, elixir-format
+msgid "Hide"
+msgstr "Verbergen"
+
+#: lib/runtime_config.ex:84
+#, elixir-autogen, elixir-format
+msgid "Hide something, reversibly"
+msgstr ""
+
+#: lib/runtime_config.ex:1030
+#, elixir-autogen, elixir-format
+msgid "Locked: nobody may reply"
+msgstr ""
+
+#: lib/import_ops.ex:16 lib/runtime_config.ex:70
+#, elixir-autogen, elixir-format
+msgid "Silence"
+msgstr "Op stil zetten"
+
+#: lib/runtime_config.ex:72
+#, elixir-autogen, elixir-format
+msgid "Stop someone from reaching or taking part"
+msgstr ""
+
+#: lib/runtime_config.ex:78
+#, elixir-autogen, elixir-format
+msgid "Stop someone from seeing"
+msgstr ""
+
+#: lib/runtime_config.ex:1039
+#, elixir-autogen, elixir-format
+msgid "Things I hid"
+msgstr "Dingen die ik heb verborgen"
+
+#: lib/runtime_config.ex:1484
+#, elixir-autogen, elixir-format
+msgid "Anyone can preview"
+msgstr "Iedereen kan een voorbeeld bekijken"
+
+#: lib/runtime_config.ex:1451
+#, elixir-autogen, elixir-format
+msgid "Anyone can preview (but doesn't federate)"
+msgstr "Iedereen kan een voorbeeld bekijken (maar niet gefedereerd)"
+
+#: lib/block_keywords.ex:149
+#, elixir-autogen, elixir-format
+msgid "Hidden by filters"
+msgstr "Verborgen door filters"
+
+#: lib/runtime_config.ex:1496
+#, elixir-autogen, elixir-format
+msgid "Users of this instance can preview"
+msgstr "Gebruikers van deze server kunnen een voorbeeld bekijken"
+
+#: lib/import_ops.ex:25
+#, elixir-autogen, elixir-format
+msgid "Adding to circle"
+msgstr "Toevoegen aan kring"
+
+#. URLs: https://campground.bonfire.cafe/settings/user/import_status
+#: lib/import_ops.ex:22
+#, elixir-autogen, elixir-format
+msgid "Blocking or instance"
+msgstr "Blokkeren of (virtuele) server"
+
+#: lib/import_ops.ex:18
+#, elixir-autogen, elixir-format
+msgid "Circle"
+msgstr "Kring"
+
+#: lib/import_ops.ex:24
+#, elixir-autogen, elixir-format
+msgid "Ghosting user or instance"
+msgstr "Gebruiker of (virtuele) server ghosten"
+
+#: lib/import_ops.ex:23
+#, elixir-autogen, elixir-format
+msgid "Silencing user or instance"
+msgstr "Gebruiker of (virtuele) server op stil zetten"
