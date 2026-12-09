@@ -113,7 +113,7 @@ defmodule Bonfire.Boundaries.Allowlist do
     end)
   end
 
-  @doc "Add a subject to an allowlist: the acting `current_user`'s own, or with `scope: :instance_wide` the instance's, which takes `:configure` on the instance. A caller with nobody acting is refused unless it names a system path with `skip_boundary_check: true`. A user struct given instead of `opts` acts for themselves."
+  @doc "Add a subject to an allowlist: the acting `current_user`'s own, or with `scope: :instance_wide` the instance's, which takes `:block` on the instance, as its settings tab declares (`Bonfire.UI.Boundaries.AllowlistLive`) and as instance-wide blocks do. A caller with nobody acting is refused unless it names a system path with `skip_boundary_check: true`. A user struct given instead of `opts` acts for themselves."
   def allow(subject, opts \\ []) do
     opts = allowlist_opts(opts)
 
@@ -148,7 +148,7 @@ defmodule Bonfire.Boundaries.Allowlist do
   defp allowlist_opts(user) when is_map(user), do: [current_user: user]
   defp allowlist_opts(_), do: []
 
-  # The server decides whose list it is: the acting user's own, or the instance's with `:configure` on the instance. Nobody acting is not "system", since a guest has no user either, so only `skip_boundary_check: true` is
+  # The server decides whose list it is: the acting user's own, or the instance's with `:block` on the instance (asked with the admin flag loaded, as settings writes are). Nobody acting is not "system", since a guest has no user either, so only `skip_boundary_check: true` is
   defp check_may_change_allowlist(opts) do
     user = current_user(opts)
 
@@ -160,10 +160,10 @@ defmodule Bonfire.Boundaries.Allowlist do
         error(:not_permitted, "Changing an allowlist needs a user acting, or skip_boundary_check")
 
       Keyword.get(opts, :scope) == :instance_wide and
-          not Bonfire.Boundaries.can?(user, :configure, :instance) ->
+          not Bonfire.Common.Settings.instance_granted?(opts, :block) ->
         error(
           :not_permitted,
-          "Only someone who may configure the instance can change its allowlist"
+          "Only someone who may block for the instance can change its allowlist"
         )
 
       true ->
