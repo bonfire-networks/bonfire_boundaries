@@ -1492,27 +1492,8 @@ defmodule Bonfire.Boundaries.Circles do
           query
       end
 
-    # members are listed as `current_user` may `:see` them (a guest without one), as `get/2` checks the circle: its caretaker sees every member they added, instance admins too (`skip_boundary_check: :admins` by default), anyone else not someone who chose to be undiscoverable. Internal uses that need every member pass `skip_boundary_check: true`
     opts = Keyword.put_new(opts, :skip_boundary_check, :admins)
-
-    query =
-      if Bonfire.Boundaries.Queries.skip_boundary_check?(opts) == true do
-        query
-      else
-        see_opts = Keyword.put(opts, :verbs, [:see])
-
-        from([e] in query,
-          join: member in Needle.Pointer,
-          as: :member,
-          on: member.id == e.subject_id,
-          left_join: circle_caretaker in Caretaker,
-          as: :circle_caretaker,
-          on: circle_caretaker.id == e.circle_id,
-          where:
-            circle_caretaker.caretaker_id in ^uids(current_user(opts)) or
-              exists(boundarise(member.id, see_opts))
-        )
-      end
+    query = members_seen_by(query, opts)
 
     # Order by insertion time for consistent cursor pagination
     query =
@@ -1528,6 +1509,43 @@ defmodule Bonfire.Boundaries.Circles do
     )
 
     # TODO: return just the subjects?
+  end
+
+  @doc """
+  The ids of all of a circle's members that `current_user` may `:see` (a guest without one), as `list_members/2` checks them, in one query, not paginated. For filtering by who is in a circle (eg. the events of its members) without leaving out anyone past a page.
+
+  ## Examples
+
+      iex> Bonfire.Boundaries.Circles.visible_member_ids(circle, current_user: nil)
+      ["01J...", ...]
+  """
+  def visible_member_ids(circle, opts \\ []) do
+    from(e in Encircle, where: e.circle_id == ^Types.uid!(circle), select: e.subject_id)
+    |> members_seen_by(opts)
+    |> repo().all()
+  end
+
+  # members as `current_user` may `:see` them (a guest without one), as `get/2` checks the circle: its caretaker sees every member they added, instance admins too (`skip_boundary_check: :admins` by default), anyone else not someone who chose to be undiscoverable. Internal uses that need every member pass `skip_boundary_check: true`
+  defp members_seen_by(query, opts) do
+    opts = Keyword.put_new(opts, :skip_boundary_check, :admins)
+
+    if Bonfire.Boundaries.Queries.skip_boundary_check?(opts) == true do
+      query
+    else
+      see_opts = Keyword.put(opts, :verbs, [:see])
+
+      from([e] in query,
+        join: member in Needle.Pointer,
+        as: :member,
+        on: member.id == e.subject_id,
+        left_join: circle_caretaker in Caretaker,
+        as: :circle_caretaker,
+        on: circle_caretaker.id == e.circle_id,
+        where:
+          circle_caretaker.caretaker_id in ^uids(current_user(opts)) or
+            exists(boundarise(member.id, see_opts))
+      )
+    end
   end
 
   @doc """
@@ -1830,13 +1848,19 @@ defmodule Bonfire.Boundaries.Circles do
     end
   end
 
-  # who a circle shows changed, so the saved copies of the circle members widget's embed go (every circle's, as they share one tag); passes the result through
+  # who a circle shows changed; passes the result through
   defp purge_members_embed(result) do
-    Bonfire.Common.Utils.maybe_apply(Bonfire.UI.Common.Widgets, :bust_embed, [:circle_members],
-      fallback_return: nil
-    )
-
+    purge_members_embeds()
     result
+  end
+
+  @doc "Removes the saved copies of the embeds that depend on who a circle shows (its members, and their events), every circle's, as each widget's copies share one tag. Called when membership, someone's discoverability or a circle's boundary changes, so the list of those widgets lives here only."
+  def purge_members_embeds do
+    for widget <- [:circle_members, :upcoming_events] do
+      Bonfire.Common.Utils.maybe_apply(Bonfire.UI.Common.Widgets, :bust_embed, [widget],
+        fallback_return: nil
+      )
+    end
   end
 
   defp do_add_to_circles(subjects, circle) when is_list(subjects) do
