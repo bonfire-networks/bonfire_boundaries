@@ -127,14 +127,6 @@ defmodule Bonfire.Boundaries do
     |> Enum.map(& &1.acl)
   end
 
-  def boundaries_on_objects(list_of_ids, current_user) do
-    boundaries_on_objects(
-      list_of_ids,
-      Controlleds.list_presets_on_objects(list_of_ids),
-      current_user
-    )
-  end
-
   @doc """
   The boundary each of these objects has for the viewer, as a map of object id to `%{id: object_id, object_id: object_id, verbs: verbs, preset: preset}`, so templates can ask `can?/3` without a query each.
 
@@ -142,9 +134,27 @@ defmodule Bonfire.Boundaries do
   - `preset`: the object's preset ACL, which names its boundary ("Public", "Local"…, `Presets.preset_boundary_tuple_from_acl/3`)
 
   Kept apart rather than merged: a merge made the preset ACL's id the boundary's id, so a boundary with no verbs had `can?/3` ask about the ACL instead of the object. `nil` for an object with neither.
+
+  Options:
+  - `presets`: a map of object id to preset ACL already loaded, instead of loading them
+  - `membership_object_ids`: the objects (among those listed) whose membership ACL ids are also loaded, in the query that loads the presets, and kept in their boundary as `membership_acl_ids` (a `MapSet`, empty for none), for `Presets.membership_slug_from_acl_ids/1`. The other boundaries have no such key. Not used with `presets`
   """
-  def boundaries_on_objects(list_of_ids, presets, current_user) do
+  def boundaries_on_objects(list_of_ids, current_user, opts \\ []) do
     object_ids = uids(list_of_ids)
+
+    {presets, membership} =
+      case {Keyword.has_key?(opts, :presets), uids(opts[:membership_object_ids] || [])} do
+        {true, _} ->
+          {opts[:presets], %{}}
+
+        {false, []} ->
+          {Controlleds.list_presets_on_objects(list_of_ids), %{}}
+
+        {false, membership_object_ids} ->
+          Controlleds.list_presets_on_objects(list_of_ids,
+            membership_object_ids: membership_object_ids
+          )
+      end
 
     # a guest's too (`nil` is the guest circle), so every viewer's verbs are loaded. Per object or per ACL as configured, to compare them live
     verbs =
@@ -158,20 +168,26 @@ defmodule Bonfire.Boundaries do
 
     object_ids
     |> Map.new(fn object_id ->
-      {object_id, loaded_boundary(object_id, verbs[object_id], presets[object_id])}
+      {object_id,
+       loaded_boundary(object_id, verbs[object_id], presets[object_id], membership[object_id])}
     end)
     |> debug("loaded boundaries")
   end
 
-  defp loaded_boundary(_object_id, nil, nil), do: nil
+  defp loaded_boundary(_object_id, nil, nil, nil), do: nil
 
-  defp loaded_boundary(object_id, verbs, preset),
-    do: %{
+  defp loaded_boundary(object_id, verbs, preset, membership_acl_ids) do
+    boundary = %{
       id: object_id,
       object_id: object_id,
       verbs: Enum.sort(verbs || []),
       preset: preset
     }
+
+    if membership_acl_ids,
+      do: Map.put(boundary, :membership_acl_ids, membership_acl_ids),
+      else: boundary
+  end
 
   def boundary_on_object(id, current_user) do
     boundary_on_object(id, Controlleds.get_preset_on_object(id), current_user)
@@ -181,7 +197,7 @@ defmodule Bonfire.Boundaries do
   def boundary_on_object(id, preset, current_user) do
     object_id = uid(id)
 
-    boundaries_on_objects([object_id], %{object_id => preset}, current_user)
+    boundaries_on_objects([object_id], current_user, presets: %{object_id => preset})
     |> Map.get(object_id)
   end
 

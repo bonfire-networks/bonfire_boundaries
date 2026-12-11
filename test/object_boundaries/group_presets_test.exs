@@ -243,4 +243,20 @@ defmodule Bonfire.Boundaries.GroupPresetsTest do
       assert %{icon: "ph:hand-waving-duotone"} = Presets.group_row_chip(group)
     end
   end
+
+  describe "preset_boundary_tuple_from_acl/3 for a group's loaded boundary" do
+    test "names the membership its ACL belongs to, not an event or post label" do
+      acl = %Bonfire.Data.AccessControl.Acl{
+        id: Bonfire.Boundaries.Acls.get_id!(:everyone_may_join)
+      }
+
+      boundary = %{object_id: "01GROUPFORTHISTEST0000000", verbs: [], preset: acl}
+
+      assert {"open", "Anyone"} ==
+               Presets.preset_boundary_tuple_from_acl(boundary, Bonfire.Classify.Category)
+
+      assert {"open", "Anyone"} ==
+               Presets.preset_boundary_tuple_from_acl(acl, Bonfire.Classify.Category)
+    end
+  end
 end

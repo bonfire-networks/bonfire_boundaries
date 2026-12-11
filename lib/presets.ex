@@ -332,9 +332,29 @@ defmodule Bonfire.Boundaries.Presets do
     do: preset_boundary_tuple_from_acl(acl, schema, opts)
 
   # a loaded boundary (`Boundaries.boundaries_on_objects/3`) names its boundary by the preset it holds
-  def preset_boundary_tuple_from_acl(%{object_id: _, preset: preset}, object_type, opts),
-    do: preset_boundary_tuple_from_acl(preset, object_type, opts)
+  # a type that names its boundary by its own presets (`:object_types` config: `visibility: :post`) is named by who can see the object and who can join it
+  def preset_boundary_tuple_from_acl(
+        %{object_id: object_id, preset: preset} = boundary,
+        object_type,
+        opts
+      ) do
+    if object_type_config(object_type)[:visibility] == :post do
+      visibility =
+        if preset,
+          do: preset_boundary_tuple_from_acl(preset, nil, opts),
+          else: {"mentions", l("Mentions")}
 
+      acl_ids =
+        Map.get(boundary, :membership_acl_ids) ||
+          Map.get(Controlleds.list_acl_ids_on_objects([object_id]), object_id, MapSet.new())
+
+      type_boundary_tuple(object_type, visibility, membership_slug_from_acl_ids(acl_ids))
+    else
+      preset_boundary_tuple_from_acl(preset, object_type, opts)
+    end
+  end
+
+  # TODO: groups still name their membership here rather than their group preset, and hardcode their type; move them onto the per-type registry path (`object_type_config/1`, `preset_slug_for_dims/2`, `preset_meta/2`) as events are, once groups should show their preset's name
   def preset_boundary_tuple_from_acl(%Acl{id: acl_id} = _acl, object_type, opts)
       when object_type in [Bonfire.Classify.Category, :group] do
     preset_dimensions = Config.get(:preset_dimensions, %{}, :bonfire_boundaries)
@@ -415,6 +435,22 @@ defmodule Bonfire.Boundaries.Presets do
     end
   end
 
+  # the tuple of the type's preset that matches who can see the object and who can join it, with the preset's name, icon and description; for a pair no preset has, the visibility's slug with both labels
+  defp type_boundary_tuple(object_type, {visibility_slug, visibility_label}, membership) do
+    case preset_slug_for_dims(object_type, %{visibility: visibility_slug, membership: membership}) do
+      nil ->
+        {visibility_slug,
+         %{
+           name: "#{visibility_label}, #{dimension_meta(:membership, membership)[:label]}",
+           icon: for_preset(visibility_slug)[:icon]
+         }}
+
+      slug ->
+        meta = preset_meta(object_type, slug)
+        {slug, %{name: meta[:label], icon: meta[:icon], description: meta[:description]}}
+    end
+  end
+
   @doc """
   Derives the boundary preset tuple from an object's ACL, using the given object type for
   context-specific matching. Falls back to `default` (or `nil`) when undetected.
@@ -434,18 +470,24 @@ defmodule Bonfire.Boundaries.Presets do
   (not just per-object stereotype ACLs). Falls back to the most restrictive slug.
   """
   def membership_slug(group) do
-    preset_dimensions = Config.get(:preset_dimensions, %{}, :bonfire_boundaries)
-    membership_slugs = get_in(preset_dimensions, [:membership, :slug_order]) || []
-
     # Matches the WHOLE signature, the same way `group_dimension_slugs/1` does, rather than returning the first slug that claims any one of the group's ACLs. One ACL is not enough to identify a membership: `everyone_may_request` belongs to `open`, `local:members` and `on_request` alike, so the per-ACL lookup answered with whichever came first in `slug_order` and read every `on_request` group as `open`. That decides whether a joiner is auto-added to the members circle (`Categories.do_join_group/4`), so it has to be the sound matcher.
-    matched =
-      Controlleds.list_acls_on_object(group)
-      |> Enum.map(&(e(&1, :acl_id, nil) || e(&1, :acl, :id, nil)))
-      |> Enum.reject(&is_nil/1)
-      |> MapSet.new()
-      |> then(&match_dimension(expected_dimension_acl_ids()[:membership], &1))
+    Controlleds.list_acls_on_object(group)
+    |> Enum.map(&(e(&1, :acl_id, nil) || e(&1, :acl, :id, nil)))
+    |> Enum.reject(&is_nil/1)
+    |> MapSet.new()
+    |> membership_slug_from_acl_ids()
+  end
 
-    matched || List.last(membership_slugs) || "invite_only"
+  @doc """
+  The membership dimension slug for a set of ACL ids (a `MapSet`) already loaded for the object, as `membership_slug/1` reads it after fetching them. Falls back to the most restrictive slug.
+  """
+  def membership_slug_from_acl_ids(%MapSet{} = acl_ids) do
+    membership_slugs =
+      get_in(Config.get(:preset_dimensions, %{}, :bonfire_boundaries), [:membership, :slug_order]) ||
+        []
+
+    match_dimension(expected_dimension_acl_ids()[:membership], acl_ids) ||
+      List.last(membership_slugs) || "invite_only"
   end
 
   # Returns the first membership slug whose ACL IDs include acl_id, or nil.
@@ -547,7 +589,8 @@ defmodule Bonfire.Boundaries.Presets do
     end)
   end
 
-  defp expected_dimension_acl_ids do
+  @doc "Per dimension, the ordered `{slug, MapSet of ACL ids}` signatures, as `dim_acls/0` gives them, with the ACLs as ids."
+  def expected_dimension_acl_ids do
     dim_acls()
     |> Map.new(fn {dimension, slugs} ->
       # `Enum.map`, not `Map.new`, so the per-dim signatures stay in `slug_order` so `match_dimension/2` can break ties by it
@@ -616,7 +659,24 @@ defmodule Bonfire.Boundaries.Presets do
   against `:bonfire_classify, :group_presets` config. Returns `nil` when no preset matches, so
   callers can distinguish "known preset" from "custom / unresolvable".
   """
-  def preset_slug_from_dims(%{} = dims) do
+  def preset_slug_from_dims(%{} = dims), do: preset_slug_for_dims(Bonfire.Classify.Category, dims)
+
+  @doc """
+  The settings of an object type in `:bonfire_boundaries, :object_types` config, where the extension that owns the type declares what it is named by:
+  - `presets`: `{app, key}` of its presets, a map of slug to `membership`, `visibility` and optionally `participation` dimensions, with a `label`, `icon` and `description`
+  - `visibility: :post`: the presets' visibility is a post boundary preset (`public`, `local`…), which is how the object's boundary is read, instead of a visibility dimension
+  - `dimensions`: the dimensions loaded with the object's boundary on a card
+  An empty list for a type with none.
+  """
+  def object_type_config(object_type) when is_atom(object_type),
+    do: Keyword.get(Config.get(:object_types, [], :bonfire_boundaries), object_type, [])
+
+  def object_type_config(_object_type), do: []
+
+  @doc """
+  Infers the slug of the preset of an object type (e.g. `"ask_to_attend"` for an event) from a dimension-slug map, by matching against the type's `presets` (see `object_type_config/1`). Returns `nil` when no preset matches.
+  """
+  def preset_slug_for_dims(object_type, %{} = dims) do
     m = dims[:membership]
     v = dims[:visibility]
     p = dims[:participation]
@@ -626,7 +686,7 @@ defmodule Bonfire.Boundaries.Presets do
     # that happens, accept a (membership, visibility) match — the configured presets
     # are unique on that pair, so it's an unambiguous resolve.
     # a preset may also list `legacy_dims`: the dimensions of groups made before it changed, which still resolve to it
-    Config.get(:group_presets, %{}, :bonfire_classify)
+    type_presets(object_type)
     |> Enum.find_value(fn {slug, meta} ->
       if Enum.any?([meta | List.wrap(e(meta, :legacy_dims, []))], &dims_match?(&1, m, v, p)),
         do: slug
@@ -642,18 +702,30 @@ defmodule Bonfire.Boundaries.Presets do
   Audience-preset metadata (label + icon + description) for a group preset slug, from
   `:bonfire_classify, :group_presets` config. Returns `nil` when slug is `nil` or has no entry.
   """
-  def group_preset_meta(nil), do: nil
+  def group_preset_meta(slug), do: preset_meta(Bonfire.Classify.Category, slug)
 
-  def group_preset_meta(slug) do
+  @doc """
+  Preset metadata (label, icon, description…) for a preset slug of an object type, from the type's `presets` (see `object_type_config/1`). Returns `nil` when slug is `nil` or has no entry.
+  """
+  def preset_meta(_object_type, nil), do: nil
+
+  def preset_meta(object_type, slug) do
     # The stored `[:preset_slug]` setting comes back as EITHER a string or an atom: the Settings
     # funnel atomises string values whose atom is already interned, so under a warm VM (e.g. the
     # full test battery) `"private_club"` is stored/read as `:private_club`, while a cold VM keeps
-    # it a string. `:group_presets` config is keyed by string, so normalise before the lookup.
-    case Config.get([:group_presets, to_string(slug)], nil, :bonfire_classify) do
+    # it a string. The presets are keyed by string, so normalise before the lookup.
+    case Map.get(type_presets(object_type), to_string(slug)) do
       # `label`/`description`/`help` use `l/1` in config, evaluated once at boot under the default
       # locale — re-localise per-request for display via the shared `localise_tree/3`.
-      %{} = meta when map_size(meta) > 0 -> localise_tree(meta, Bonfire.Classify)
+      %{} = meta when map_size(meta) > 0 -> localise_tree(meta, object_type)
       _ -> nil
+    end
+  end
+
+  defp type_presets(object_type) do
+    case object_type_config(object_type)[:presets] do
+      {app, key} -> Config.get(key, %{}, app)
+      _ -> %{}
     end
   end
 

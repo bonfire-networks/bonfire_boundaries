@@ -44,6 +44,58 @@ defmodule Bonfire.Boundaries.LoadedBoundaryTest do
     refute Boundaries.can?(reader, :delete, loaded), "and refuses what they may not do"
   end
 
+  describe "with the membership of some of the objects asked for" do
+    setup %{post: post} do
+      :ok =
+        Bonfire.Boundaries.Dimensions.apply_membership(post, "open", skip_boundary_check: true)
+
+      :ok
+    end
+
+    test "each of them carries the membership ACL ids it has, and the preset it had without", %{
+      post: post
+    } do
+      plain = Boundaries.boundaries_on_objects([id(post)], nil) |> Map.get(id(post))
+
+      asked =
+        Boundaries.boundaries_on_objects([id(post)], nil, membership_object_ids: [id(post)])
+        |> Map.get(id(post))
+
+      assert %MapSet{} = asked.membership_acl_ids
+      assert Bonfire.Boundaries.Acls.get_id!(:everyone_may_join) in asked.membership_acl_ids
+
+      assert Bonfire.Boundaries.Presets.membership_slug_from_acl_ids(asked.membership_acl_ids) ==
+               "open"
+
+      assert asked.preset == plain.preset
+      assert asked.verbs == plain.verbs
+    end
+
+    test "an object not listed carries none, whatever the others do", %{post: post} do
+      other =
+        Posts.publish(
+          current_user: Fake.fake_user!(),
+          post_attrs: %{post_content: %{html_body: "another"}},
+          boundary: "public"
+        )
+        |> elem(1)
+
+      loaded =
+        Boundaries.boundaries_on_objects([id(post), id(other)], nil,
+          membership_object_ids: [id(post)]
+        )
+
+      assert Map.has_key?(loaded[id(post)], :membership_acl_ids)
+      refute Map.has_key?(loaded[id(other)], :membership_acl_ids)
+    end
+
+    test "without the option, the boundary has no membership_acl_ids key", %{post: post} do
+      loaded = Boundaries.boundaries_on_objects([id(post)], nil) |> Map.get(id(post))
+
+      refute Map.has_key?(loaded, :membership_acl_ids)
+    end
+  end
+
   # the two ways of loading a page's verbs (`granted_verbs_strategy`), compared on a live instance, must say the same: shared ACLs, an object's own, and denials in either
   test "per object and per ACL load the same verbs" do
     author = Fake.fake_user!()

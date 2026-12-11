@@ -252,34 +252,69 @@ defmodule Bonfire.Boundaries.Controlleds do
       %{object_id => %Preset{}}
 
   """
-  def list_presets_on_objects(objects) do
+  def list_presets_on_objects(objects, opts \\ []) do
     # FIXME: caching currently ends up with everything appearing to be public...
     # Cache.cached_preloads_for_objects("object_acl", objects, &do_list_presets_on_objects/1)
-    do_list_presets_on_objects(objects)
+    do_list_presets_on_objects(objects, opts[:membership_object_ids])
   end
 
-  defp do_list_presets_on_objects(objects)
+  defp do_list_presets_on_objects(objects, nil),
+    do: do_list_presets_on_objects(objects, [], false)
+
+  defp do_list_presets_on_objects(objects, membership_object_ids),
+    do: do_list_presets_on_objects(objects, uids(membership_object_ids), true)
+
+  defp do_list_presets_on_objects(objects, membership_object_ids, with_membership?)
        when is_list(objects) and length(objects) > 0 do
     # Get public ACL IDs for prioritization
     public_acl_ids = Acls.preset_acl_ids("public")
+    visibility_acl_ids = Acls.preset_acl_ids()
 
-    repo().many(list_presets_on_objects_q(objects))
-    |> Enum.group_by(&e(&1, :id, nil))
-    |> Map.new(fn {object_id, controlleds} ->
-      # When an object has multiple preset ACLs, prioritize public over local/other
-      best_acl =
-        Enum.find(controlleds, fn c ->
-          e(c, :acl_id, nil) in public_acl_ids
-        end) || List.first(controlleds)
+    membership_acl_ids =
+      if with_membership?,
+        do:
+          Bonfire.Boundaries.Presets.expected_dimension_acl_ids()[:membership]
+          |> Enum.flat_map(fn {_slug, ids} -> MapSet.to_list(ids) end)
+          |> Enum.uniq(),
+        else: []
 
-      {
-        object_id,
-        e(best_acl, :acl, nil) || %Acl{id: e(best_acl, :acl_id, nil)}
-      }
-    end)
+    rows =
+      repo().many(list_presets_on_objects_q(objects, membership_object_ids, membership_acl_ids))
+
+    presets =
+      rows
+      |> Enum.filter(&(e(&1, :acl_id, nil) in visibility_acl_ids))
+      |> Enum.group_by(&e(&1, :id, nil))
+      |> Map.new(fn {object_id, controlleds} ->
+        # When an object has multiple preset ACLs, prioritize public over local/other
+        best_acl =
+          Enum.find(controlleds, fn c ->
+            e(c, :acl_id, nil) in public_acl_ids
+          end) || List.first(controlleds)
+
+        {
+          object_id,
+          e(best_acl, :acl, nil) || %Acl{id: e(best_acl, :acl_id, nil)}
+        }
+      end)
+
+    if with_membership? do
+      by_object =
+        rows
+        |> Enum.filter(&(e(&1, :acl_id, nil) in membership_acl_ids))
+        |> Enum.group_by(&e(&1, :id, nil), &e(&1, :acl_id, nil))
+
+      {presets,
+       Map.new(membership_object_ids, fn object_id ->
+         {object_id, MapSet.new(Map.get(by_object, object_id, []))}
+       end)}
+    else
+      presets
+    end
   end
 
-  defp do_list_presets_on_objects(_), do: %{}
+  defp do_list_presets_on_objects(_, _, with_membership?),
+    do: if(with_membership?, do: {%{}, %{}}, else: %{})
 
   @doc """
   Lists subjects who have been granted a given verb on specified object(s).
@@ -385,6 +420,21 @@ defmodule Bonfire.Boundaries.Controlleds do
   defp list_presets_on_objects_q(objects) do
     list_objects_q(objects)
     |> where([c], c.acl_id in ^Acls.preset_acl_ids())
+  end
+
+  # the visibility ACLs of every object, plus the membership ACLs of those listed, in the same query
+  defp list_presets_on_objects_q(objects, [], _membership_acl_ids),
+    do: list_presets_on_objects_q(objects)
+
+  defp list_presets_on_objects_q(objects, membership_object_ids, membership_acl_ids) do
+    visibility_acl_ids = Acls.preset_acl_ids()
+
+    list_objects_q(objects)
+    |> where(
+      [c],
+      c.acl_id in ^visibility_acl_ids or
+        (c.id in ^membership_object_ids and c.acl_id in ^membership_acl_ids)
+    )
   end
 
   @doc """

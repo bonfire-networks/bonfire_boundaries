@@ -39,7 +39,7 @@ defmodule Bonfire.Boundaries.DimensionsTest do
     "open" =>
       {[join: true, request: true], [join: true, request: true], [join: true, request: false]},
     "local:members" =>
-      {[join: true, request: true], [join: false, request: true], [join: false, request: false]},
+      {[join: true, request: false], [join: false, request: false], [join: false, request: false]},
     "on_request" =>
       {[join: false, request: true], [join: false, request: true], [join: false, request: false]},
     "invite_only" =>
@@ -65,8 +65,8 @@ defmodule Bonfire.Boundaries.DimensionsTest do
     assert verdicts(ctx.remote, ctx.post) == [join: true, request: true]
 
     assert :ok = Dimensions.apply_membership(ctx.post, "local:members", current_user: ctx.author)
-    assert verdicts(ctx.remote, ctx.post) == [join: false, request: true]
-    assert verdicts(ctx.local, ctx.post) == [join: true, request: true]
+    assert verdicts(ctx.remote, ctx.post) == [join: false, request: false]
+    assert verdicts(ctx.local, ctx.post) == [join: true, request: false]
 
     assert :ok = Dimensions.apply_membership(ctx.post, "on_request", current_user: ctx.author)
     assert verdicts(ctx.local, ctx.post) == [join: false, request: true]
@@ -79,7 +79,7 @@ defmodule Bonfire.Boundaries.DimensionsTest do
   test "applying the same slug twice changes nothing", ctx do
     assert :ok = Dimensions.apply_membership(ctx.post, "local:members", current_user: ctx.author)
     assert :ok = Dimensions.apply_membership(ctx.post, "local:members", current_user: ctx.author)
-    assert verdicts(ctx.local, ctx.post) == [join: true, request: true]
+    assert verdicts(ctx.local, ctx.post) == [join: true, request: false]
   end
 
   test "a system path may apply a membership with skip_boundary_check", ctx do
