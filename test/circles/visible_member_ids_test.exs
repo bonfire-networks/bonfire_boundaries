@@ -18,7 +18,8 @@ defmodule Bonfire.Boundaries.Circles.VisibleMemberIdsTest do
       {:ok, _} = Circles.add_to_circles(member, circle, skip_boundary_check: true)
     end
 
-    {:ok, owner: owner, circle: circle, discoverable: discoverable, undiscoverable: undiscoverable}
+    {:ok,
+     owner: owner, circle: circle, discoverable: discoverable, undiscoverable: undiscoverable}
   end
 
   defp listed_ids(circle, opts),
