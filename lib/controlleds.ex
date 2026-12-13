@@ -676,7 +676,7 @@ defmodule Bonfire.Boundaries.Controlleds do
   end
 
   @doc """
-  Whether the user may change the boundaries of the object: they created it, are its caretaker, or are permitted to `:configure` it.
+  Whether the user may change the boundaries of the object: they created it, are its caretaker, or are permitted to `:configure` it. An object the admin circle takes care of (eg. an instance-wide circle) may be changed by whoever may `:assign` on the instance, as `Circles.get_for_caretaker/3` lets them open it.
   """
   def may_configure?(user, object) do
     user_id = id(user)
@@ -698,6 +698,16 @@ defmodule Bonfire.Boundaries.Controlleds do
           where: c.id == ^object_id and c.caretaker_id == ^user_id
         )
       ) ->
+        true
+
+      repo().exists?(
+        from(c in Bonfire.Data.Identity.Caretaker,
+          where:
+            c.id == ^object_id and
+                c.caretaker_id == ^Bonfire.Boundaries.Scaffold.Instance.admin_circle()
+        )
+      ) and
+          Bonfire.Boundaries.can?(user, :assign, :instance, ensure_admin_check: true) ->
         true
 
       true ->
