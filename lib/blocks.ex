@@ -458,10 +458,24 @@ defmodule Bonfire.Boundaries.Blocks do
       {:ok, "Unblocked"}
   """
   def unblock(user_or_instance_to_unblock, block_type \\ nil, scope) do
+    user_or_instance_to_unblock = maybe_load_instance(user_or_instance_to_unblock)
+
     with {:ok, _} <- maybe_check_unlock_standing(user_or_instance_to_unblock, block_type, scope) do
       do_unblock(user_or_instance_to_unblock, block_type, scope)
     end
   end
+
+  # an instance is on block lists as its circle, which is found from the `Peer`, so its bare id would match nothing. `block/3` loads what it is given too
+  defp maybe_load_instance(id) when is_binary(id) do
+    with true <- Types.is_uid?(id),
+         {:ok, peer} <- maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get, [id]) do
+      peer
+    else
+      _ -> id
+    end
+  end
+
+  defp maybe_load_instance(user_or_instance), do: user_or_instance
 
   # the standing to reopen a lock was checked by the caller
   defp do_unblock(user_or_instance_to_unblock, block_type, scope) do
