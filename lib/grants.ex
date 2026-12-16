@@ -370,6 +370,24 @@ defmodule Bonfire.Boundaries.Grants do
   end
 
   @doc """
+  Removes what an ACL allows the subjects to do with the verbs, leaving what it denies them, so it never widens access.
+
+  Requires `current_user:` (who may change the ACL) or `skip_boundary_check: true` for system paths, and returns `{:error, :not_permitted}` otherwise.
+  """
+  def remove_allowed(subjects, acl, verbs, opts \\ []) do
+    with :ok <- Bonfire.Boundaries.Acls.check_edit(acl, opts) do
+      verb_ids = Enum.map(verbs, &Bonfire.Boundaries.Verbs.get_id!/1)
+
+      from(g in Grant,
+        where:
+          g.acl_id == ^uid!(acl) and g.subject_id in ^Types.uids(subjects) and
+            g.verb_id in ^verb_ids and g.value == true
+      )
+      |> delete_grants()
+    end
+  end
+
+  @doc """
   Lists the grants permitted to see.
   """
   def list(opts) do

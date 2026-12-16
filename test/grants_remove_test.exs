@@ -83,4 +83,31 @@ defmodule Bonfire.Boundaries.GrantsRemoveTest do
       assert Grants.grant(someone.id, acl.id, :read, nil, current_user: me) == {:ok, 0}
     end
   end
+
+  describe "removing what is allowed" do
+    test "keeps denials, other verbs and other subjects", %{me: me, someone: someone, acl: acl} do
+      other = Bonfire.Me.Fake.fake_user!()
+      Grants.grant(someone.id, acl.id, [:read, :edit], true, current_user: me)
+      Grants.grant(someone.id, acl.id, :reply, false, current_user: me)
+      Grants.grant(other.id, acl.id, :read, true, current_user: me)
+
+      assert {:ok, 1} =
+               Grants.remove_allowed([someone.id], acl, [:read, :reply], current_user: me)
+
+      assert length(stored(acl, me)) == 3
+    end
+
+    test "is refused to someone who may not change the ACL", %{
+      me: me,
+      someone: someone,
+      acl: acl
+    } do
+      Grants.grant(someone.id, acl.id, :read, true, current_user: me)
+
+      assert {:error, :not_permitted} =
+               Grants.remove_allowed([someone.id], acl, [:read], current_user: someone)
+
+      assert length(stored(acl, me)) == 1
+    end
+  end
 end

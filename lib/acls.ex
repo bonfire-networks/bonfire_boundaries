@@ -885,6 +885,9 @@ defmodule Bonfire.Boundaries.Acls do
     # |> debug("custom acl")
   end
 
+  @doc "All of `object`'s own (custom) ACLs. There should be one at most, but some objects were left with two, so what takes access away has to cover them all."
+  def list_object_custom_acls(object), do: object_custom_acl_q(object) |> repo().many()
+
   @doc """
   Whether `object`'s own (custom) ACL grants `verb` with `value` (`true` for a grant, `false` for a denial) to any of `subject_ids`.
 
