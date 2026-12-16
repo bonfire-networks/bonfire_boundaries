@@ -14,6 +14,7 @@ defmodule Bonfire.Boundaries.AclFixturesTest do
   import Ecto.Query
   alias Bonfire.Boundaries.Acls
   alias Bonfire.Data.AccessControl.Acl
+  alias Bonfire.Data.Identity.Named
 
   defp existing_acl_ids do
     repo().all(from(a in Acl, select: a.id))
@@ -31,6 +32,33 @@ defmodule Bonfire.Boundaries.AclFixturesTest do
 
     assert missing == [],
            "declared in config with no row, so anything granting through them silently permits nothing: #{inspect(missing)}. A new built-in ACL needs a migration calling `Scaffold.Instance.upsert_verbs_acls_and_grants/0` — migrations run once, so adding one to an existing migration does not re-run it."
+  end
+
+  # an ACL with no name is taken for an object's own custom one, so "Boundary details" offers an editor for the shared preset
+  test "every live ACL named in config has a name in the database" do
+    assert unnamed_acls() == []
+  end
+
+  test "upserting the ACLs adds missing names and keeps existing ones" do
+    [{missing_slug, missing}, {_slug, kept} | _] = live_named_acls()
+
+    repo().delete_all(from(n in Named, where: n.id == ^missing[:id]))
+    repo().update_all(from(n in Named, where: n.id == ^kept[:id]), set: [name: "Renamed"])
+    assert unnamed_acls() == [missing_slug]
+
+    Bonfire.Boundaries.Scaffold.Instance.upsert_acls()
+
+    assert unnamed_acls() == []
+    assert repo().get(Named, missing[:id]).name == missing[:name]
+    assert repo().get(Named, kept[:id]).name == "Renamed"
+  end
+
+  defp live_named_acls,
+    do: Enum.filter(Acls.acls(), fn {_slug, acl} -> acl[:name] && !acl[:deprecated] end)
+
+  defp unnamed_acls do
+    named = repo().all(from(n in Named, select: n.id)) |> MapSet.new()
+    for {slug, acl} <- live_named_acls(), acl[:id] not in named, do: slug
   end
 
   # Asked of the FIXTURES rather than of the database, because the database cannot answer it. A deprecated ACL's row is EXPECTED to exist on any instance that held it before the deprecation, which is the whole reason its config entry stays. Nothing deletes one, deliberately, since objects still point at it. So querying rows conflates "this install created it" with "it has been here since before", and would fail on every upgraded instance including a developer's own test database. What has to hold is that the scaffold never creates another.

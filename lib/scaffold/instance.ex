@@ -94,6 +94,16 @@ defmodule Bonfire.Boundaries.Scaffold.Instance do
   defp upsert_acls_helper(acls) do
     repo().insert_all_or_ignore(Acl, Enum.map(acls, &Map.take(&1, [:id])))
     |> info("Init ACLs")
+
+    # an ACL with no name is taken for an object's own custom one, so a preset must never be without
+    upsert_names_helper(acls)
+  end
+
+  defp upsert_names_helper(items) do
+    named = items |> Enum.filter(& &1[:name]) |> Enum.map(&Map.take(&1, [:id, :name]))
+
+    repo().insert_all_or_ignore(Named, named)
+    |> info("Add names")
   end
 
   defp upsert_grants_helper(grants) do
@@ -163,7 +173,7 @@ defmodule Bonfire.Boundaries.Scaffold.Instance do
   def insert() do
     IO.puts("Inserting default boundary fixtures into #{repo()} for the instance...")
 
-    %{acls: acls, circles: circles, verbs: verbs, named: named, grants: grants} = fixtures()
+    %{acls: acls, circles: circles, verbs: verbs, grants: grants} = fixtures()
 
     upsert_acls_helper(acls)
 
@@ -174,8 +184,7 @@ defmodule Bonfire.Boundaries.Scaffold.Instance do
     upsert_grants_helper(grants)
 
     # Then the mixins
-    repo().insert_all_or_ignore(Named, Enum.map(named, &Map.take(&1, [:id, :name])))
-    |> info("Add names")
+    upsert_names_helper(circles)
 
     # Make the instance admins circle caretaker of global circles and ACLs
     repo().insert_all_or_ignore(
@@ -215,10 +224,7 @@ defmodule Bonfire.Boundaries.Scaffold.Instance do
 
     upsert_circles_helper(circles)
 
-    named = Enum.filter(circles, & &1[:name])
-
-    repo().insert_all_or_ignore(Named, Enum.map(named, &Map.take(&1, [:id, :name])))
-    |> info("Add circle names")
+    upsert_names_helper(circles)
 
     repo().insert_all_or_ignore(
       Caretaker,
@@ -240,6 +246,7 @@ defmodule Bonfire.Boundaries.Scaffold.Instance do
     upsert_grants()
   end
 
+  @doc "Inserts the built-in ACLs and their names, leaving any that already exist as they are."
   def upsert_acls() do
     config_current_acls()
     |> upsert_acls_helper()
