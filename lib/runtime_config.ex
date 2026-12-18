@@ -1034,10 +1034,28 @@ defmodule Bonfire.Boundaries.RuntimeConfig do
           id: "4H1DDENFR0MEVERY0NEBVTREAD",
           name: l("Hidden from everyone (but still readable by link)")
         },
+
+        # Shared by the public objects arriving from other instances whose own grants are exactly this ACL's (eg. Mastodon's default quote policy), so each one adds one controlled row rather than an ACL of its own. Only federated public objects share them (`Acls.prepare_cast/3`), since nobody edits those grants locally
+        locals_may_quote: %{
+          id: "10CA1SMAYQV0TEANYTH1NGHERE",
+          name: l("Local users may quote"),
+          shared: true
+        },
         # what one person hid from themselves: each has their own, created the first time they hide something
         hidden_by_me: %{
           id: "2H1DDENBYMEBVTST1NNREADAB1",
           name: l("Things I hid"),
+          stereotype: true
+        },
+        # what one author's objects from another instance share when they have the same grants (`:actor_shared_boundaries_by_stereotype`): each author has their own, created with their first such object
+        followers_may_quote: %{
+          id: "4F0110WERSMAYQV0TEMYP0STS1",
+          name: l("My followers may quote"),
+          stereotype: true
+        },
+        followers_only: %{
+          id: "4F0110WERS0N1YP0STSF0RTHEM",
+          name: l("My followers-only posts"),
           stereotype: true
         }
       ],
@@ -1150,6 +1168,7 @@ defmodule Bonfire.Boundaries.RuntimeConfig do
           local: verbs_negative.([:see]),
           activity_pub: verbs_negative.([:see])
         },
+        locals_may_quote: %{local: [:quote]},
         no_follow: %{local: verbs_negative.([:follow]), activity_pub: verbs_negative.([:follow])}
         # |> IO.inspect(label: "no_follow")
       ]
@@ -1283,6 +1302,21 @@ defmodule Bonfire.Boundaries.RuntimeConfig do
             }
           },
           controlleds: %{SELF: [:my_silenced_cannot_reach_me]}
+        }
+      },
+      # Objects from another instance get these, rather than an ACL each, when their grants are exactly one entry's (or one entry's plus the shared instance ACLs, eg. `locals_may_quote`) (`Bonfire.Boundaries.Acls.prepare_cast/3`). Each author's ACL is created with their first such object, and their next ones add only a controlled row. An object whose grants match no entry exactly (eg. a followers-only post that also names someone) keeps an ACL of its own. Keyed by stereotype, with the same structure as `:block_boundaries_by_stereotype`. An entry's grants must match what the ingest gives (eg. the `:message` verbs of `:verbs_to_grant` for a followers-only post), or nothing will use it.
+      actor_shared_boundaries_by_stereotype: %{
+        # a public post that lets the author's followers quote it (Mastodon's "followers only" quote setting)
+        followers_may_quote: %{
+          circles: %{followers: %{stereotype: :followers}},
+          acls: %{my_followers_may_quote: %{stereotype: :followers_may_quote}},
+          grants: %{my_followers_may_quote: %{followers: [:quote]}}
+        },
+        # a followers-only post, readable by the author's followers and nobody else
+        followers_only: %{
+          circles: %{followers: %{stereotype: :followers}},
+          acls: %{my_followers_only: %{stereotype: :followers_only}},
+          grants: %{my_followers_only: %{followers: verbs_participate_on_message}}
         }
       },
       remote_user_boundaries: %{

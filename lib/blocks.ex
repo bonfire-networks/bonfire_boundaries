@@ -873,7 +873,9 @@ defmodule Bonfire.Boundaries.Blocks do
             {:ok, id(acl)}
 
           nil when create? ->
-            Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(user, [:hidden_by_me])
+            Bonfire.Boundaries.Scaffold.create_missing_boundaries_by_stereotype(user, [
+              :hidden_by_me
+            ])
 
             case hidden_by_me_acl(user) do
               %{} = acl -> {:ok, id(acl)}
@@ -1471,14 +1473,21 @@ defmodule Bonfire.Boundaries.Blocks do
       [] ->
         # The circle alone denies nothing: what makes a block bite is the ACL granting negatively against it, plus that ACL being attached to the actor. So the whole set is created together, and only for the stereotypes THIS block uses.
         # Reached only when the actor has none, which for a local user is never, so the usual path is the lookups below and no writes.
-        Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(current_user, block_types)
+        Bonfire.Boundaries.Scaffold.create_missing_boundaries_by_stereotype(
+          current_user,
+          block_types
+        )
+
         Circles.stereotype_circles_for(current_user, block_types)
 
       circles ->
         # A remote actor is scaffolded with the circles but not the ACLs reading them (`:remote_user_boundaries`), so their block of one of ours would deny nothing until the ACLs exist
         if block_acls_missing?(current_user, block_types),
           do:
-            Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(current_user, block_types)
+            Bonfire.Boundaries.Scaffold.create_missing_boundaries_by_stereotype(
+              current_user,
+              block_types
+            )
 
         circles
     end

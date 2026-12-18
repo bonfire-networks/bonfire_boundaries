@@ -319,8 +319,10 @@ defmodule Bonfire.Boundaries.Acls do
     {circle_verb_grants, to_circles} =
       VerbGrants.split_from_circles(maybe_from_opts(opts, :to_circles, []), creator)
 
+    boundary = maybe_from_opts(opts, :boundary, nil) || maybe_from_opts(opts, :to_boundaries, nil)
+
     {preset, control_acls} =
-      case maybe_from_opts(opts, :boundary, nil) || maybe_from_opts(opts, :to_boundaries, nil) do
+      case boundary do
         {:clone, controlled_object_id} ->
           apply_same_acls_as_existing_object(controlled_object_id, creator, opts)
 
@@ -356,7 +358,10 @@ defmodule Bonfire.Boundaries.Acls do
     #     repo().all(from c in Caretaker, where: c.caretaker_id == ^uid(creator), select: c.id)
     # |> debug("DEBUG Raw caretaker IDs in find_acls")
 
-    recipients = custom_recipients(changeset_or_obj, preset, to_circles, creator, opts)
+    per_action_changes? = circle_verb_grants != [] or not empty?(e(opts, :verb_grants, nil))
+
+    recipients =
+      custom_recipients(changeset_or_obj, preset, to_circles, creator, per_action_changes?, opts)
 
     # only the per-verb `to_circles` entries (eg. an incoming `interactionPolicy`) drop what changes nothing; an explicit `verb_grants:` (the composer's toggles, the API's permissions) is kept as given, since what else grants a verb (eg. the author's own default boundaries) isn't all known here, and a redundant denial is harmless where a missing one can let someone through
     circle_verb_grants =
@@ -434,18 +439,29 @@ defmodule Bonfire.Boundaries.Acls do
           |> Grants.uniq_grants_to_create()
           |> debug("on-the-fly unique ACLs to create")
 
-        debug("=== prepare_cast RETURNING {fun, control_acls} for #{object_id} ===")
+        # read from the boundary as given: `preset` is already "public" for "public_remote"
+        shared_acls =
+          if "public_remote" in List.wrap(boundary) or e(opts, :local, nil) == false,
+            do: shared_acls_for(unique_custom_acl_grants, creator),
+            else: []
 
-        {
-          fn changeset ->
-            debug("=== EXECUTING INSERT FUNCTION for ACL #{acl_id} ===")
-            insert_custom_acl_and_grants(changeset, acl_id, unique_custom_acl_grants)
+        if shared_acls != [] do
+          debug(shared_acls, "shared ACLs instead of a custom one for #{object_id}")
+          {:ok, control_acls ++ shared_acls}
+        else
+          debug("=== prepare_cast RETURNING {fun, control_acls} for #{object_id} ===")
 
-            changeset
-            |> debug("returning changeset from prepare_changes")
-          end,
-          [%{acl_id: acl_id} | control_acls]
-        }
+          {
+            fn changeset ->
+              debug("=== EXECUTING INSERT FUNCTION for ACL #{acl_id} ===")
+              insert_custom_acl_and_grants(changeset, acl_id, unique_custom_acl_grants)
+
+              changeset
+              |> debug("returning changeset from prepare_changes")
+            end,
+            [%{acl_id: acl_id} | control_acls]
+          }
+        end
     end
   end
 
@@ -453,18 +469,7 @@ defmodule Bonfire.Boundaries.Acls do
   defp maybe_copy_preset_for_exceptions(preset, control_acls, verb_grants)
        when is_binary(preset) and is_list(verb_grants) and verb_grants != [] do
     acl_names = Bonfire.Boundaries.Presets.acls_from_preset_boundary_names(preset)
-    config_grants = Map.new(Grants.grants())
-
-    # the preset's grants, as {circle_id, verb, value}
-    preset_rows =
-      for acl_name <- acl_names,
-          {circle, verbs} <- Map.get(config_grants, acl_name, %{}),
-          circle != :SELF,
-          verb <- Scaffold.Instance.list_verbs(verbs),
-          uniq: true,
-          do:
-            {Circles.get_id!(circle), Enums.maybe_elem(verb, 0) || verb,
-             Enums.maybe_elem(verb, 1, true)}
+    preset_rows = preset_grant_rows(preset)
 
     granted_to = fn verb_id ->
       for {circle_id, verb, true} <- preset_rows,
@@ -518,16 +523,11 @@ defmodule Bonfire.Boundaries.Acls do
   # What the preset gives is read from config (its ACLs' grants), not the database.
   defp drop_verb_grants_changing_nothing(verb_grants, preset, recipients, opts)
        when is_list(verb_grants) and verb_grants != [] do
-    config_grants = Grants.grants()
-
     preset_grants =
-      for acl_name <- Bonfire.Boundaries.Presets.acls_from_preset_boundary_names(preset),
-          {circle, verbs} <- Map.get(Map.new(config_grants), acl_name, %{}),
-          circle != :SELF,
-          verb <- Scaffold.Instance.list_verbs(verbs),
-          Enums.maybe_elem(verb, 1, true),
+      for {circle_id, verb, value} <- preset_grant_rows(preset),
+          value,
           into: MapSet.new(),
-          do: {Circles.get_id!(circle), Verbs.get_id!(Enums.maybe_elem(verb, 0) || verb)}
+          do: {circle_id, Verbs.get_id!(verb)}
 
     preset_verb_ids = MapSet.new(preset_grants, &elem(&1, 1))
 
@@ -560,6 +560,138 @@ defmodule Bonfire.Boundaries.Acls do
 
   defp drop_verb_grants_changing_nothing(verb_grants, _preset, _recipients, _opts),
     do: verb_grants
+
+  # A preset's grants as `{circle_id, verb, value}`, read from config (its ACLs' grants), not the database. Grants to `:SELF` are left out.
+  defp preset_grant_rows(preset),
+    do: acl_grant_rows(Bonfire.Boundaries.Presets.acls_from_preset_boundary_names(preset))
+
+  # An object from another instance whose grants (as they would go in its own ACL) are exactly those of some shared ACLs gets those ACLs rather than one of its own: as `%{acl_id: id}` entries, or `[]` when anything is left uncovered. Two kinds of shared ACL:
+  # - the instance's (config `:acls` marked `shared: true`, eg. `locals_may_quote`), the same for everyone;
+  # - the author's own (`:actor_shared_boundaries_by_stereotype`, eg. their followers may read their followers-only posts), created here with the first object that needs it, so most authors never get one.
+  # The caller only asks for objects from other instances, since a local object's grants live in its own ACL for its author to edit, and nobody edits a federated object's grants here.
+  # Costs a query for the author's circles (eg. their followers) and, on a match, one to find their ACLs; inserts only for an author's first matching object. Two first objects of one author arriving at once can each create the author's ACL, which is harmless: both are used.
+  defp shared_acls_for(grants, creator) when is_list(grants) and grants != [] do
+    wanted = MapSet.new(grants, &{&1.subject_id, &1.verb_id, &1.value})
+
+    instance_shapes =
+      for {name, %{shared: true, id: acl_id}} <- acls(),
+          do: {{:instance, acl_id}, acl_grant_rows([name]) |> MapSet.new(&to_id_row/1)}
+
+    covering =
+      for {shape, rows} <- instance_shapes ++ actor_shared_shapes(creator),
+          MapSet.size(rows) > 0 and MapSet.subset?(rows, wanted),
+          do: {shape, rows}
+
+    covered =
+      Enum.reduce(covering, MapSet.new(), fn {_, rows}, acc -> MapSet.union(acc, rows) end)
+
+    if MapSet.equal?(covered, wanted) do
+      instance_acl_ids = for {{:instance, acl_id}, _} <- covering, do: acl_id
+      actor_stereotypes = for {{:actor, stereotype}, _} <- covering, do: stereotype
+
+      Enum.map(
+        instance_acl_ids ++ actor_shared_acl_ids(creator, actor_stereotypes),
+        &%{acl_id: &1}
+      )
+    else
+      []
+    end
+  end
+
+  defp shared_acls_for(_grants, _creator), do: []
+
+  # The entries of `:actor_shared_boundaries_by_stereotype` as `creator`'s grants, `{{:actor, stereotype}, rows}`, with each of the entry's circles as `creator`'s own (eg. their followers). An entry with a circle `creator` doesn't have is left out
+  defp actor_shared_shapes(nil), do: []
+
+  defp actor_shared_shapes(creator) do
+    config = Bonfire.Common.Config.get(:actor_shared_boundaries_by_stereotype, %{})
+
+    # one lookup per kind of circle, shared by the entries
+    circle_ids =
+      for {_stereotype, entry} <- config,
+          {_name, %{stereotype: circle}} <- e(entry, :circles, %{}),
+          uniq: true,
+          into: %{},
+          do: {circle, Circles.resolve_id(circle, creator)}
+
+    for {stereotype, entry} <- config,
+        own =
+          Map.new(e(entry, :circles, %{}), fn {name, %{stereotype: c}} ->
+            {name, circle_ids[c]}
+          end),
+        not Enum.any?(Map.values(own), &is_nil/1),
+        {acl_name, _} <- e(entry, :acls, %{}),
+        do:
+          {{:actor, stereotype},
+           e(entry, :grants, acl_name, %{})
+           |> grant_rows(&(own[&1] || Circles.get_id!(&1)))
+           |> MapSet.new(&to_id_row/1)}
+  end
+
+  # The ids of `creator`'s ACLs for `stereotypes` (keys of `:actor_shared_boundaries_by_stereotype`), creating those they don't have yet
+  defp actor_shared_acl_ids(_creator, []), do: []
+
+  defp actor_shared_acl_ids(creator, stereotypes) do
+    config = Bonfire.Common.Config.get!(:actor_shared_boundaries_by_stereotype)
+
+    acl_stereotype_ids =
+      for stereotype <- stereotypes,
+          {_name, %{stereotype: acl_stereotype}} <- e(config, stereotype, :acls, %{}),
+          do: get_id!(acl_stereotype)
+
+    existing = Boundaries.find_caretaker_stereotypes(creator, acl_stereotype_ids, Acl)
+
+    created =
+      if length(existing) < length(acl_stereotype_ids),
+        do:
+          Scaffold.create_missing_boundaries_by_stereotype(creator, stereotypes,
+            config_key: :actor_shared_boundaries_by_stereotype
+          ),
+        else: []
+
+    Enum.map(existing ++ created, & &1.id)
+  end
+
+  defp to_id_row({circle_id, verb, value}), do: {circle_id, Verbs.get_id!(verb), value}
+
+  # The grants of the named config ACLs as `{circle_id, verb, value}`, read from config, not the database. Grants to `:SELF` are left out.
+  defp acl_grant_rows(acl_names) do
+    config_grants = Map.new(Grants.grants())
+
+    for acl_name <- acl_names,
+        row <- grant_rows(Map.get(config_grants, acl_name, %{}), &Circles.get_id!/1),
+        uniq: true,
+        do: row
+  end
+
+  # A config ACL's grants (`%{circle => verbs}`) as `{circle_id, verb, value}`, with `circle_id_fun` giving each circle's id. Grants to `:SELF` are left out.
+  defp grant_rows(grants, circle_id_fun) do
+    for {circle, verbs} <- grants,
+        circle != :SELF,
+        verb <- Scaffold.Instance.list_verbs(verbs),
+        uniq: true,
+        do:
+          {circle_id_fun.(circle), Enums.maybe_elem(verb, 0) || verb,
+           Enums.maybe_elem(verb, 1, true)}
+  end
+
+  # Whether the preset already grants every verb a reply-to or mention recipient would get to both the local and the remote users' circles. Every user is checked as one of those two, so the recipient's own grants would add nothing, and no lookup of their locality is needed. All or nothing: a preset that covers only some of the verbs leaves the recipients all of theirs.
+  defp preset_covers_recipients?(preset, opts) when is_binary(preset) do
+    granted =
+      for {circle_id, verb, true} <- preset_grant_rows(preset),
+          into: MapSet.new(),
+          do: {circle_id, Verbs.get_id!(verb)}
+
+    circle_ids = [Circles.get_id!(:local), Circles.get_id!(:activity_pub)]
+
+    (e(opts, :verbs_to_grant, nil) || Config.get!([:verbs_to_grant, :default]))
+    |> Enum.all?(fn verb ->
+      verb_id = Verbs.get_id!(verb)
+      Enum.all?(circle_ids, &MapSet.member?(granted, {&1, verb_id}))
+    end)
+  end
+
+  defp preset_covers_recipients?(_preset, _opts), do: false
 
   defp preset_acls_tuple(creator, to_boundaries, opts) do
     {preset, base_acls, direct_acl_ids} =
@@ -644,9 +776,16 @@ defmodule Bonfire.Boundaries.Acls do
   # - @-mentions (`mentions_grants/3`) only NOTIFY, and grant only under the `public` and `mentions` presets (`local` too, for local accounts). A mention in a members-private group post does not add the person to the group's audience
   # - the person being answered IS granted the answer, whatever the preset, even outside the audience. That grant comes through `to_circles`, which the reply composer (`Threads.LiveHandler.prepare_reply_assigns/4`) fills with whoever is being answered, not through `reply_to_grants/3`, which covers only `public` and `local`
   # - `to_circles` itself is granted unconditionally, since it is also how a group's top-level posts carry their audience (the group, its members and moderators)
-  defp custom_recipients(changeset_or_obj, preset, to_circles, creator, opts) do
-    (List.wrap(reply_to_grants(changeset_or_obj, preset, opts)) ++
-       List.wrap(mentions_grants(changeset_or_obj, preset, opts)) ++
+  # - the person replied to and the mentions get nothing of their own where the preset already gives every local and remote user what they would get (`preset_covers_recipients?/2`), unless the post changes what single actions allow (`per_action_changes?`), since then its grants are no longer the preset's
+  defp custom_recipients(changeset_or_obj, preset, to_circles, creator, per_action_changes?, opts) do
+    reply_and_mentions =
+      if not per_action_changes? and preset_covers_recipients?(preset, opts),
+        do: [],
+        else:
+          List.wrap(reply_to_grants(changeset_or_obj, preset, opts)) ++
+            List.wrap(mentions_grants(changeset_or_obj, preset, opts))
+
+    (reply_and_mentions ++
        List.wrap(maybe_custom_circles_or_users(to_circles, creator)))
     |> debug("custom_recipients input")
     |> Enum.map(fn

@@ -2,7 +2,7 @@ defmodule Bonfire.Boundaries.Scaffold.RemoteBlocksDataMigration do
   @moduledoc """
   Makes the blocks that remote actors sent before their blocks denied anything take effect.
 
-  A remote actor is scaffolded with a `ghost_them` circle but no ACL reading it (`:remote_user_boundaries`), so an incoming `Block` put one of our users in that circle and stopped nothing: they could still see and reply to the blocker's posts here. The ACL is now created the first time a remote actor blocks someone (`Bonfire.Boundaries.Blocks`), and this does the same for those who blocked someone already: it creates their ghost ACL and attaches it to their posts here, through `Bonfire.Boundaries.Scaffold.create_missing_block_boundaries/2`.
+  A remote actor is scaffolded with a `ghost_them` circle but no ACL reading it (`:remote_user_boundaries`), so an incoming `Block` put one of our users in that circle and stopped nothing: they could still see and reply to the blocker's posts here. The ACL is now created the first time a remote actor blocks someone (`Bonfire.Boundaries.Blocks`), and this does the same for those who blocked someone already: it creates their ghost ACL and attaches it to their posts here, through `Bonfire.Boundaries.Scaffold.create_missing_boundaries_by_stereotype/3`.
 
   Safe to re-run: someone put right has the ACL, so `base_query/0` no longer picks them up.
   """
@@ -73,7 +73,11 @@ defmodule Bonfire.Boundaries.Scaffold.RemoteBlocksDataMigration do
 
   # one at a time, so an actor that fails loses only themselves, not the rest of their batch
   defp safely_scaffold(%{id: _} = actor, opts) do
-    Bonfire.Boundaries.Scaffold.create_missing_block_boundaries(actor, [:ghost_them], opts)
+    Bonfire.Boundaries.Scaffold.create_missing_boundaries_by_stereotype(
+      actor,
+      [:ghost_them],
+      opts
+    )
   rescue
     e ->
       error(e, "Could not apply the blocks of #{inspect(actor)}, going on with the next")
