@@ -193,6 +193,7 @@ defmodule Bonfire.Boundaries.Blocks do
     # the status, as callers show it (eg. as a flash); `lock/2` takes the record from `block_and_record/3`
     with :ok <- check_scope_standing(scope),
          {:ok, _} <- maybe_check_lock_standing(user_or_instance_to_block, block_type, scope),
+         {:ok, user_or_instance_to_block} <- load_instance_of_circle(user_or_instance_to_block),
          {:ok, status, record} <-
            block_and_record(user_or_instance_to_block, block_type, scope) do
       # sent from the moderator, naming the group, whatever the federation box says: it only takes effect through the group
@@ -208,6 +209,25 @@ defmodule Bonfire.Boundaries.Blocks do
       {:ok, status}
     end
   end
+
+  # feeds filter silences on the `Peer`'s list, not the circle's: made now if never contacted, so the silence holds from its first post
+  defp load_instance_of_circle(%{__struct__: Bonfire.Data.AccessControl.Circle, id: id} = given) do
+    with {:ok, circle} <-
+           Circles.query_my_by_id(id, Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle())
+           |> repo().single(),
+         host when is_binary(host) <- e(circle, :named, :name, nil),
+         # matched here so a failure (federation off, the local host, a public URI) blocks the circle as before, instead of failing the block
+         {:ok, peer} <-
+           maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_or_create, ["https://#{host}"],
+             fallback_return: nil
+           ) do
+      {:ok, peer}
+    else
+      _ -> {:ok, given}
+    end
+  end
+
+  defp load_instance_of_circle(other), do: {:ok, other}
 
   # Who acts is never taken from the caller's say-so: the scope is either a user's own (`current_user: user`, or the user), or the instance's (`scope: :instance_wide`), which takes `:block` on the instance. Nobody acting is refused, as a guest has no user either, unless the caller names a system path with `skip_boundary_check: true` (federation, scaffolding, migrations)
   defp check_scope_standing(scope) do
@@ -458,19 +478,35 @@ defmodule Bonfire.Boundaries.Blocks do
       {:ok, "Unblocked"}
   """
   def unblock(user_or_instance_to_unblock, block_type \\ nil, scope) do
-    user_or_instance_to_unblock = maybe_load_instance(user_or_instance_to_unblock)
+    # a hide or lock is of an object, never an instance
+    user_or_instance_to_unblock =
+      if block_type in [:hide, :lock],
+        do: user_or_instance_to_unblock,
+        else: maybe_load_instance(user_or_instance_to_unblock)
 
     with {:ok, _} <- maybe_check_unlock_standing(user_or_instance_to_unblock, block_type, scope) do
       do_unblock(user_or_instance_to_unblock, block_type, scope)
     end
   end
 
-  # an instance is on block lists as its circle, which is found from the `Peer`, so its bare id would match nothing. `block/3` loads what it is given too
+  # block lists send an instance's circle id, but a silence needs the `Peer`'s list
   defp maybe_load_instance(id) when is_binary(id) do
     with true <- Types.is_uid?(id),
-         {:ok, peer} <- maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get, [id]) do
-      peer
+         {:error, _} <- maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get, [id]),
+         {:ok, circle} <-
+           Circles.query_my_by_id(
+             id,
+             Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle()
+           )
+           |> repo().single(),
+         host when is_binary(host) <- e(circle, :named, :name, nil) do
+      case maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_by_domain, [host]) do
+        {:ok, peer} -> peer
+        # blocked by its domain, without ever being in contact: `block/3` was given the circle too
+        _ -> circle
+      end
     else
+      {:ok, peer} -> peer
       _ -> id
     end
   end
@@ -1047,7 +1083,8 @@ defmodule Bonfire.Boundaries.Blocks do
              current_user,
              [:silence_me],
              user_or_instance_to_block
-           ) do
+           )
+           |> silence_lifted_anyway(block_or_unblock, current_user, user_or_instance_to_block) do
       {:ok, ret}
     end
   end
@@ -1060,6 +1097,28 @@ defmodule Bonfire.Boundaries.Blocks do
       Utils.current_user(opts)
     )
   end
+
+  # reached once my own list is cleared. An instance never contacted has no `Peer` list, so that error is no failure; any other is kept (last clause). Its silence put me in the instance's circle, so I am taken out
+  defp silence_lifted_anyway({:error, _}, :unblock, current_user, %{display_hostname: host}) do
+    with {:ok, circle} <-
+           Circles.get_by_name(host, Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle()) do
+      # the ActivityPub actor's circle, which the user may not edit; skipped only to take them back out
+      Circles.remove_from_circles(current_user, [circle], skip_boundary_check: true)
+    end
+
+    {:ok, "Unblocked"}
+  end
+
+  # never contacted: still only its circle
+  defp silence_lifted_anyway(
+         {:error, _},
+         :unblock,
+         _current_user,
+         %{__struct__: Bonfire.Data.AccessControl.Circle}
+       ),
+       do: {:ok, "Unblocked"}
+
+  defp silence_lifted_anyway(result, _block_or_unblock, _current_user, _subject), do: result
 
   defp mutate_blocklists(
          block_or_unblock,
