@@ -515,7 +515,7 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
     defp maybe_add_graphql_cursor(params, mastodon_params, mastodon_key, graphql_key) do
       case mastodon_params[mastodon_key] do
         id when is_binary(id) and id != "" ->
-          case encode_encircle_cursor(id) do
+          case encode_encircle_cursor(PaginationHelpers.cursor!(mastodon_key, id)) do
             {:ok, cursor} -> Map.put(params, graphql_key, cursor)
             _ -> params
           end
@@ -528,8 +528,6 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled do
     # Encode cursor for Encircle pagination (uses simple :id format)
     defp encode_encircle_cursor(id) when is_binary(id),
       do: PaginationHelpers.encode_cursor(id, %{id: id})
-
-    defp encode_encircle_cursor(_), do: {:error, :invalid_id}
 
     @doc """
     Get lists (circles) owned by the current user that contain the specified account.
