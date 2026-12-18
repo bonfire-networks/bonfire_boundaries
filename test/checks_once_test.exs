@@ -62,9 +62,11 @@ defmodule Bonfire.Boundaries.ChecksOnceTest do
     end
   end
 
+  # the grants come back in no particular order, so sort them to compare (duplicates are kept)
   defp stored(acl, me) do
     Grants.list_for_acl(acl.id, current_user: me, skip_boundary_check: true)
     |> Enum.map(&{&1.verb_id, &1.value})
+    |> Enum.sort()
   end
 
   describe "a list of subjects" do
