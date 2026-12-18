@@ -146,6 +146,9 @@ defmodule Bonfire.Boundaries.UserCirclesTest do
   end
 
   test "lists management counts and bounded member previews" do
+    # the account holds 5 profiles (me plus 4 members), more than the default per-account cap of 4
+    Process.put([:bonfire_me, Bonfire.Me.Users, :max_per_account], 5)
+
     account = Bonfire.Me.Fake.fake_account!()
     me = Bonfire.Me.Fake.fake_user!(account)
     members = Enum.map(1..4, fn _ -> Bonfire.Me.Fake.fake_user!(account) end)

@@ -174,7 +174,20 @@ defmodule Bonfire.Boundaries.Blocks do
     end
   end
 
-  def block(user_or_instance_to_block, block_type, scope) do
+  def block(%Bonfire.Data.AccessControl.Circle{} = circle, block_type, scope) do
+    case instance_of_circle(circle, true) do
+      %Bonfire.Data.AccessControl.Circle{} = circle ->
+        do_block_object(circle, block_type, scope)
+
+      peer ->
+        do_block_object(peer, block_type, scope)
+    end
+  end
+
+  def block(user_or_instance_to_block, block_type, scope),
+    do: do_block_object(user_or_instance_to_block, block_type, scope)
+
+  defp do_block_object(user_or_instance_to_block, block_type, scope) do
     # one of our moderators banning someone on behalf of a group hosted elsewhere: the ban goes to the group, and the group's echo of it is what applies it here (`ap_receive_activity/3`), so it is pending until then. With their locality loaded, which the check needs
     user = current_user(scope) |> repo().maybe_preload(character: [:peered])
     on_behalf_of = e(scope, :on_behalf_of, nil)
@@ -193,7 +206,6 @@ defmodule Bonfire.Boundaries.Blocks do
     # the status, as callers show it (eg. as a flash); `lock/2` takes the record from `block_and_record/3`
     with :ok <- check_scope_standing(scope),
          {:ok, _} <- maybe_check_lock_standing(user_or_instance_to_block, block_type, scope),
-         {:ok, user_or_instance_to_block} <- load_instance_of_circle(user_or_instance_to_block),
          {:ok, status, record} <-
            block_and_record(user_or_instance_to_block, block_type, scope) do
       # sent from the moderator, naming the group, whatever the federation box says: it only takes effect through the group
@@ -209,25 +221,6 @@ defmodule Bonfire.Boundaries.Blocks do
       {:ok, status}
     end
   end
-
-  # feeds filter silences on the `Peer`'s list, not the circle's: made now if never contacted, so the silence holds from its first post
-  defp load_instance_of_circle(%{__struct__: Bonfire.Data.AccessControl.Circle, id: id} = given) do
-    with {:ok, circle} <-
-           Circles.query_my_by_id(id, Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle())
-           |> repo().single(),
-         host when is_binary(host) <- e(circle, :named, :name, nil),
-         # matched here so a failure (federation off, the local host, a public URI) blocks the circle as before, instead of failing the block
-         {:ok, peer} <-
-           maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_or_create, ["https://#{host}"],
-             fallback_return: nil
-           ) do
-      {:ok, peer}
-    else
-      _ -> {:ok, given}
-    end
-  end
-
-  defp load_instance_of_circle(other), do: {:ok, other}
 
   # Who acts is never taken from the caller's say-so: the scope is either a user's own (`current_user: user`, or the user), or the instance's (`scope: :instance_wide`), which takes `:block` on the instance. Nobody acting is refused, as a guest has no user either, unless the caller names a system path with `skip_boundary_check: true` (federation, scaffolding, migrations)
   defp check_scope_standing(scope) do
@@ -489,29 +482,55 @@ defmodule Bonfire.Boundaries.Blocks do
     end
   end
 
-  # block lists send an instance's circle id, but a silence needs the `Peer`'s list
+  # an instance is on block lists as its circle, which is found from the `Peer`, so its bare id would match nothing. `block/3` loads what it is given too. The lists of who is blocked show an instance as its circle, so the id of that circle is accepted too, and taken as the instance's `Peer` when it has one
   defp maybe_load_instance(id) when is_binary(id) do
     with true <- Types.is_uid?(id),
-         {:error, _} <- maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get, [id]),
-         {:ok, circle} <-
-           Circles.query_my_by_id(
-             id,
-             Bonfire.Boundaries.Scaffold.Instance.activity_pub_circle()
-           )
-           |> repo().single(),
-         host when is_binary(host) <- e(circle, :named, :name, nil) do
-      case maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_by_domain, [host]) do
-        {:ok, peer} -> peer
-        # blocked by its domain, without ever being in contact: `block/3` was given the circle too
-        _ -> circle
-      end
+         {:ok, peer} <- maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get, [id]) do
+      peer
     else
-      {:ok, peer} -> peer
-      _ -> id
+      _ ->
+        with true <- Types.is_uid?(id),
+             {:ok, %Bonfire.Data.AccessControl.Circle{} = circle} <-
+               Bonfire.Common.Needles.get(id, skip_boundary_check: true) do
+          instance_of_circle(circle, false)
+        else
+          _ -> id
+        end
     end
   end
 
+  defp maybe_load_instance(%Bonfire.Data.AccessControl.Circle{} = circle),
+    do: instance_of_circle(circle, false)
+
   defp maybe_load_instance(user_or_instance), do: user_or_instance
+
+  # A silence is recorded on the `silence_me` circles of what is silenced, which an instance's circle has none of: they are the `Peer`'s. So an instance's circle, which is what a domain resolves to and what the lists of who is blocked hold, is taken as its `Peer`, made when `create?` (a block of a domain not yet contacted) and when federation allows, else the circle is kept as it is. Any other circle is returned unchanged.
+  defp instance_of_circle(%Bonfire.Data.AccessControl.Circle{} = circle, create?) do
+    with hostname when is_binary(hostname) <-
+           e(repo().maybe_preload(circle, :named), :named, :name, nil),
+         {:ok, %{id: circle_id}} when circle_id == circle.id <-
+           maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_instance_circle, [hostname]),
+         {:ok, peer} <- peer_for_hostname(hostname, create?) do
+      peer
+    else
+      _ -> circle
+    end
+  end
+
+  defp peer_for_hostname(hostname, create?) do
+    case maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_by_domain, [hostname]) do
+      {:ok, peer} ->
+        {:ok, peer}
+
+      _ when create? ->
+        maybe_apply(Bonfire.Federate.ActivityPub.Instances, :get_or_create, [
+          "https://" <> hostname
+        ])
+
+      _ ->
+        nil
+    end
+  end
 
   # the standing to reopen a lock was checked by the caller
   defp do_unblock(user_or_instance_to_unblock, block_type, scope) do
