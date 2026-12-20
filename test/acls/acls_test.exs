@@ -249,4 +249,8 @@ defmodule Bonfire.Boundaries.AclTest do
              grant.subject_id == bob.id and grant.verb.verb == "Read" and grant.value == false
            end)
   end
+
+  test "the name of a boundary that applies a preset is not taken for an ACL id" do
+    assert {[], "public"} = Bonfire.Boundaries.Presets.boundaries_to_preset_tuple("public_remote")
+  end
 end

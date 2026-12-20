@@ -223,8 +223,9 @@ defmodule Bonfire.Boundaries.Presets do
   def boundaries_normalise_direct(list) when is_list(list) do
     preset_acls = Config.get!(:preset_acls)
 
+    # `public_remote` is no preset of its own (`preset_name/2` applies `public` for it) but is not an ACL either
     Enum.reject(list, fn b ->
-      is_binary(b) and Map.has_key?(preset_acls, b)
+      is_binary(b) and (Map.has_key?(preset_acls, b) or b == "public_remote")
     end)
   end
 

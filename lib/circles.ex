@@ -236,15 +236,20 @@ defmodule Bonfire.Boundaries.Circles do
 
   @doc "Gets a circle by ID, after checking boundaries to see if this is a list shared with me"
   def get(id, opts) do
-    # one circle is OPENED, so `[:read]` unless the caller asks otherwise
-    opts = (opts ++ @default_q_opts) |> Keyword.put_new(:verbs, [:read])
+    if Types.uid(id) do
+      # one circle is OPENED, so `[:read]` unless the caller asks otherwise
+      opts = (opts ++ @default_q_opts) |> Keyword.put_new(:verbs, [:read])
 
-    with {:ok, circle} <-
-           query(opts)
-           |> query_by_id(id, opts)
-           |> where_readable(opts)
-           |> repo().single() do
-      {:ok, circle}
+      with {:ok, circle} <-
+             query(opts)
+             |> query_by_id(id, opts)
+             |> where_readable(opts)
+             |> repo().single() do
+        {:ok, circle}
+      end
+    else
+      # not an ID (such as a path word in place of one), so there is no circle to look up
+      {:error, :not_found}
     end
   end
 
