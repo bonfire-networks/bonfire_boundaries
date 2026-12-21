@@ -654,6 +654,22 @@ defmodule Bonfire.Boundaries.Circles do
     end
   end
 
+  @doc """
+  A query of the names of the circles owned by `caretaker` that any of the circles `holder_circles` (ids or circles) holds as a member. Meant to be used as a subquery, eg. `where: name in subquery(query)` or `not in`, to compare names in the database instead of sending them as parameters. Circles with no name are left out.
+  """
+  def names_encircled_by_query(caretaker, holder_circles) do
+    from(encircle in Encircle,
+      join: named in Named,
+      on: named.id == encircle.subject_id,
+      join: caretaker_mixin in Caretaker,
+      on: caretaker_mixin.id == encircle.subject_id,
+      where:
+        encircle.circle_id in ^uids(holder_circles) and
+          caretaker_mixin.caretaker_id == ^uid!(caretaker) and not is_nil(named.name),
+      select: named.name
+    )
+  end
+
   defp encircled_by_q(subject) do
     from(encircle in Encircle, as: :encircle)
     |> where(
