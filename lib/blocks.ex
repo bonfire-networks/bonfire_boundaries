@@ -402,7 +402,12 @@ defmodule Bonfire.Boundaries.Blocks do
              |> Keyword.delete(:on_behalf_of)
              |> Keyword.merge(current_user: on_behalf_of, acting_user: acting_user)},
           else:
-            error(:not_permitted, "Only someone who moderates the group may block on its behalf")
+            # a `Bonfire.Fail` rather than a string, so federation can tell a refusal that a retry won't change (it cancels the job) from an error
+            {:error,
+             Bonfire.Fail.fail(
+               :not_permitted,
+               l("to block on behalf of a group: only someone who moderates the group may")
+             )}
     end
   end
 
