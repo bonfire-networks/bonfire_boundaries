@@ -401,8 +401,8 @@ defmodule Bonfire.Boundaries.Blocks do
              |> Keyword.new()
              |> Keyword.delete(:on_behalf_of)
              |> Keyword.merge(current_user: on_behalf_of, acting_user: acting_user)},
+          # a `Bonfire.Fail` rather than a string, so federation can tell a refusal that a retry won't change (it cancels the job) from an error
           else:
-            # a `Bonfire.Fail` rather than a string, so federation can tell a refusal that a retry won't change (it cancels the job) from an error
             {:error,
              Bonfire.Fail.fail(
                :not_permitted,
