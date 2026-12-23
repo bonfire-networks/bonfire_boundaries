@@ -785,18 +785,29 @@ defmodule Bonfire.Boundaries.Blocks do
     end
   end
 
-  # only when we actually sent the `Block`
-  defp publish_block(:unblock, actor, blocked_actor, _on_behalf_of, _opts) do
-    ap_object = maybe_module(ActivityPub.Object)
-    activity_pub = maybe_module(ActivityPub)
+  # only when the `Block` was actually sent: `actor`'s own, or on behalf of a group, the group's latest one whoever sent it, as another of its moderators may lift it
+  defp publish_block(:unblock, actor, blocked_actor, on_behalf_of, _opts) do
+    with activity_pub when is_atom(activity_pub) <-
+           maybe_module(ActivityPub) || {:error, :not_found},
+         {:ok, target} <- on_behalf_of_ap_id(on_behalf_of) do
+      case activity_pub.unblock(%{actor: actor, object: blocked_actor, target: target}) do
+        {:error, :nothing_to_undo} ->
+          debug("no such Block was ever sent, so there is nothing to undo")
+          :ok
 
-    case ap_object && activity_pub && ap_object.fetch_latest_block(actor, blocked_actor) do
-      %{} = _block ->
-        activity_pub.unblock(%{actor: actor, object: blocked_actor})
+        result ->
+          result
+      end
+    end
+  end
 
-      _ ->
-        debug("no Block was ever sent for this pair, so there is nothing to undo")
-        :ok
+  defp on_behalf_of_ap_id(nil), do: {:ok, nil}
+
+  defp on_behalf_of_ap_id(on_behalf_of) do
+    with ap_actor when is_atom(ap_actor) <-
+           maybe_module(ActivityPub.Actor) || {:error, :not_found},
+         {:ok, %{ap_id: ap_id}} <- ap_actor.get_cached(pointer: on_behalf_of) do
+      {:ok, ap_id}
     end
   end
 
@@ -1926,46 +1937,47 @@ defmodule Bonfire.Boundaries.Blocks do
 
   def ap_receive_activity(
         unblocker,
-        %{data: %{"type" => "Undo", "object" => %{"type" => "Block", "object" => unblocked_id}}} =
-          _activity,
+        %{data: %{"type" => "Undo", "object" => %{"type" => "Block"} = block} = undo} = _activity,
         _object
       ) do
     info("apply incoming Undo Block")
 
-    with {:ok, unblocked} <-
-           Bonfire.Common.Utils.maybe_apply(
-             Bonfire.Federate.ActivityPub.AdapterUtils,
-             :get_or_fetch_character_by_ap_id,
-             [unblocked_id]
-           )
-           |> debug("character to unblock"),
-         {:ok, result} <- unblock(unblocked, nil, current_user: unblocker) |> debug("unblocked?") do
-      {:ok, result}
-    else
-      e ->
-        error(e)
-    end
+    receive_unblock(unblocker, undo, block)
   end
 
   def ap_receive_activity(
         unblocker,
-        %{data: %{"type" => "Undo"}} = _activity,
-        %{data: %{"type" => "Block", "object" => unblocked_id}} = _block_object
+        %{data: %{"type" => "Undo"} = undo} = _activity,
+        %{data: %{"type" => "Block"} = block} = _block_object
       ) do
     info("apply incoming Undo Block (with separate block object)")
 
-    with {:ok, unblocked} <-
-           Bonfire.Common.Utils.maybe_apply(
-             Bonfire.Federate.ActivityPub.AdapterUtils,
-             :get_or_fetch_character_by_ap_id,
-             [unblocked_id]
-           )
-           |> debug("character to unblock"),
-         {:ok, result} <- unblock(unblocked, nil, current_user: unblocker) |> debug("unblocked?") do
-      {:ok, result}
+    receive_unblock(unblocker, undo, block)
+  end
+
+  # a `Block` with no `target` is a person's own, so only they may undo it: a group's (with a `target`) may be lifted by another of its moderators
+  defp receive_unblock(unblocker, undo, %{"object" => unblocked_id} = block) do
+    if is_nil(block["target"]) and object_ap_id(undo["actor"]) != object_ap_id(block["actor"]) do
+      {:error,
+       Bonfire.Fail.fail(
+         :not_permitted,
+         l("to undo someone else's block: only the person who blocked may")
+       )}
     else
-      e ->
-        error(e)
+      with {:ok, unblocked} <-
+             Bonfire.Common.Utils.maybe_apply(
+               Bonfire.Federate.ActivityPub.AdapterUtils,
+               :get_or_fetch_character_by_ap_id,
+               [unblocked_id]
+             )
+             |> debug("character to unblock"),
+           {:ok, result} <-
+             unblock(unblocked, nil, current_user: unblocker) |> debug("unblocked?") do
+        {:ok, result}
+      else
+        e ->
+          error(e)
+      end
     end
   end
 
