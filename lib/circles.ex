@@ -1395,15 +1395,23 @@ defmodule Bonfire.Boundaries.Circles do
     opts = to_options(opts)
 
     query(opts)
-    |> where(
-      [circle, caretaker: caretaker],
-      caretaker.caretaker_id in ^uids(caretaker) or
-        circle.id in ^e(opts, :extra_ids_to_include, [])
-    )
+    |> where_caretaker_or_extra(uids(caretaker), e(opts, :extra_ids_to_include, []))
   end
 
   def query_my(:instance, opts),
     do: Bonfire.Boundaries.Scaffold.Instance.admin_circle() |> query_my(opts)
+
+  # with no extra ids there is no `or`: one between two tables keeps Postgres from starting at the `caretaker_id` index
+  defp where_caretaker_or_extra(query, caretaker_ids, []),
+    do: where(query, [caretaker: caretaker], caretaker.caretaker_id in ^caretaker_ids)
+
+  defp where_caretaker_or_extra(query, caretaker_ids, extra_ids) do
+    where(
+      query,
+      [circle, caretaker: caretaker],
+      caretaker.caretaker_id in ^caretaker_ids or circle.id in ^extra_ids
+    )
+  end
 
   @doc """
   Generates a query for a specific circle owned by a user.

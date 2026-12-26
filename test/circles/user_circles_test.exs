@@ -58,6 +58,41 @@ defmodule Bonfire.Boundaries.UserCirclesTest do
     assert stereotype_id == repo().maybe_preload(circle, :stereotyped).stereotyped.stereotype_id
   end
 
+  describe "the query for my circles" do
+    # an `or` between two tables keeps Postgres from starting at the `caretaker_id` index, so it read every instance's circle to find one
+    test "has no condition on extra ids when there are none" do
+      user = Bonfire.Me.Fake.fake_user!()
+      assert {:ok, circle} = Circles.create(user, "mine")
+      assert {:ok, others} = Circles.create(Bonfire.Me.Fake.fake_user!(), "not mine")
+
+      for opts <- [[], [extra_ids_to_include: []], [extra_ids_to_include: nil]] do
+        query = Circles.query_my(user, opts)
+        {sql, _} = Ecto.Adapters.SQL.to_sql(:all, repo(), query)
+        ids = query |> repo().all() |> Enum.map(& &1.id)
+
+        assert circle.id in ids
+        refute others.id in ids
+        refute sql =~ ~r/"caretaker_id" = ANY\(\$\d+\)\) OR/
+      end
+    end
+
+    test "includes the extra ids when there are some" do
+      user = Bonfire.Me.Fake.fake_user!()
+      assert {:ok, circle} = Circles.create(user, "mine")
+      assert {:ok, extra} = Circles.create(Bonfire.Me.Fake.fake_user!(), "extra")
+      assert {:ok, others} = Circles.create(Bonfire.Me.Fake.fake_user!(), "not mine")
+
+      ids =
+        Circles.query_my(user, extra_ids_to_include: [extra.id])
+        |> repo().all()
+        |> Enum.map(& &1.id)
+
+      assert circle.id in ids
+      assert extra.id in ids
+      refute others.id in ids
+    end
+  end
+
   test "listing my circles (which I'm caretaker of) works" do
     user = Bonfire.Me.Fake.fake_user!()
     name = "test circle"
