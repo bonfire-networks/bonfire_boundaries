@@ -46,8 +46,8 @@ defmodule Bonfire.Boundaries.Boundaries.HidePostFeedsPerUserTest do
       refute Bonfire.Social.FeedLoader.feed_contains?(:local, post, me)
     end
 
-    @tag :todo
-    test "does not show in a thread a per-user hidden reply" do
-    end
+    # TODO
+    # test "does not show in a thread a per-user hidden reply" do
+    # end
   end
 end

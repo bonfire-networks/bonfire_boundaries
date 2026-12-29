@@ -70,8 +70,8 @@ defmodule Bonfire.Boundaries.Boundaries.InstanceWideHidePostFeedsPerUserTest do
       refute Bonfire.Social.FeedLoader.feed_contains?(:local, post, me)
     end
 
-    @tag :todo
-    test "does not show in a thread an instance-wide hidden reply" do
-    end
+    # TODO
+    # test "does not show in a thread an instance-wide hidden reply" do
+    # end
   end
 end

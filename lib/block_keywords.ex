@@ -11,6 +11,9 @@ defmodule Bonfire.Boundaries.BlockKeywords do
   # The matcher the instance's list uses too, so both match the same way. This extension doesn't depend on `activity_pub`, so it is called through `maybe_apply` (nothing matches when it is missing).
   @matcher ActivityPub.MRF.KeywordMatcher
 
+  # where the compiled copy of each list is kept
+  @compiled_keys %{reject: :reject_compiled, warn: :warn_compiled}
+
   # No caller left: every check reads both lists (`block_keywords_lists/1`) and asks `verdict/2`, which reads the text once for both
   # @doc "Whether the keywords compiled by `block_keywords_settings/1` match any of `fields` of `content_map` (HTML, matched as visible text), with the same rules as the instance's list (`ActivityPub.MRF.KeywordMatcher`)"
   # def text_fields_match?(content_map, fields, compiled) do
@@ -66,7 +69,7 @@ defmodule Bonfire.Boundaries.BlockKeywords do
   defp compiled_list(nil, _key), do: nil
 
   defp compiled_list(mrf_keyword, key) do
-    case e(mrf_keyword, :"#{key}_compiled", nil) do
+    case e(mrf_keyword, @compiled_keys[key], nil) do
       %{} = compiled ->
         compiled
 
@@ -130,7 +133,7 @@ defmodule Bonfire.Boundaries.BlockKeywords do
   end
 
   defp instance_compiled(key) do
-    case Bonfire.Common.Config.get([:mrf_keyword, :"#{key}_compiled"], nil, :activity_pub) do
+    case Bonfire.Common.Config.get([:mrf_keyword, @compiled_keys[key]], nil, :activity_pub) do
       %{} = compiled ->
         compiled
 
@@ -183,7 +186,7 @@ defmodule Bonfire.Boundaries.BlockKeywords do
 
   @doc "Compiles the keywords to reject (`reject_compiled`) and to warn about (`warn_compiled`), leaving the lists themselves as they were typed. Called through the cache by `settings_loaded/2`, once per distinct value."
   def process_mrf_keyword(mrf_keyword) do
-    Enum.reduce([:reject, :warn], mrf_keyword, fn key, mrf_keyword ->
+    Enum.reduce(@compiled_keys, mrf_keyword, fn {key, compiled_key}, mrf_keyword ->
       case e(mrf_keyword, key, nil) do
         nil ->
           mrf_keyword
@@ -191,7 +194,7 @@ defmodule Bonfire.Boundaries.BlockKeywords do
         keywords ->
           mrf_keyword
           |> Enum.into(%{})
-          |> Map.put(:"#{key}_compiled", compile_keywords(keywords))
+          |> Map.put(compiled_key, compile_keywords(keywords))
       end
     end)
   end

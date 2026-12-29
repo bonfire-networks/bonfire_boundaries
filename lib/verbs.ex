@@ -255,7 +255,7 @@ defmodule Bonfire.Boundaries.Verbs do
   defp list_verbs_db_vs_code() do
     list(:db)
     |> Enum.map(fn {verb, t} ->
-      verb = verb |> String.downcase() |> String.to_atom()
+      verb = verb |> String.downcase() |> Types.maybe_to_atom()
 
       with %{} = p <- get(verb) do
         if t.id == p.id do
