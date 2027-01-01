@@ -827,4 +827,22 @@ defmodule Bonfire.Boundaries.Controlleds do
       _ -> []
     end
   end
+
+  @doc """
+  Allows a subject some verbs on an object, where no role fits, eg. what an invitation to a group or event lets someone do.
+
+  Granted on the object's own (custom) ACL, created if it has none, so `opts` need `current_user:` (who may configure the object) or `skip_boundary_check: true`, else `{:error, :not_permitted}`. `remove_verbs/4` takes them back.
+  """
+  def grant_verbs(subject, object, verbs, opts \\ []) when is_list(verbs) do
+    with {:ok, acl} <- Acls.get_or_create_object_custom_acl(object, opts),
+         grants when is_list(grants) <- Grants.grant(uid!(subject), uid!(acl), verbs, true, opts) do
+      {:ok, grants}
+    end
+  end
+
+  @doc "Takes back verbs that `grant_verbs/4` allowed a subject on an object. What denies them stays, and so does what a circle they are in allows. Needs the same `opts`, and never creates the object's custom ACL."
+  def remove_verbs(subject, object, verbs, opts \\ []) when is_list(verbs) do
+    for acl <- Acls.list_object_custom_acls(object),
+        do: Grants.remove_allowed(List.wrap(subject), acl, verbs, opts)
+  end
 end

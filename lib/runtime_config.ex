@@ -1442,7 +1442,7 @@ defmodule Bonfire.Boundaries.RuntimeConfig do
             "invite_only" => %{
               label: l("Invite only"),
               icon: "ph:lock-duotone",
-              description: l("Only moderators can add members"),
+              description: l("Only people who are invited can join"),
               join_mode: "invite"
             }
           }
