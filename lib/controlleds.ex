@@ -474,6 +474,48 @@ defmodule Bonfire.Boundaries.Controlleds do
     |> MapSet.new()
   end
 
+  @doc """
+  Takes away whoever an object's current audience lets in, before giving it another: the visibility ACLs of any preset, the "people I follow" ACL, and custom boundaries. Read from the object rather than from the preset the caller believes it has, since personal and custom ACLs match no preset.
+
+  Keeps what doesn't come from the chosen audience: the author's own access, blocks, locks and hides, a group's ACLs, joining an event, people added individually, and denial-only ACLs (a reply shares its parent's, so dropping one could readmit someone).
+  """
+  def remove_audience_acls(object, opts \\ []) do
+    case list_audience_acl_ids(object) do
+      [] ->
+        :ok
+
+      acl_ids ->
+        with {num, _} when is_integer(num) <- remove_acls(object, acl_ids, opts), do: :ok
+    end
+  end
+
+  defp list_audience_acl_ids(object) do
+    built_in_ids = Acls.built_in_ids()
+    visibility_ids = all_visibility_acl_ids() ++ dimension_visibility_acl_ids()
+    followed_id = Acls.get_id!(:followed_may_reply)
+
+    object
+    |> list_all_acls_on_object()
+    |> repo().maybe_preload(:stereotyped)
+    |> Enum.filter(fn acl ->
+      stereotype_id = e(acl, :stereotyped, :stereotype_id, nil)
+
+      cond do
+        acl.id in built_in_ids -> acl.id in visibility_ids
+        stereotype_id -> stereotype_id == followed_id
+        # an empty one goes too: whoever is added to it later would get in
+        true -> acl.grants == [] or Enum.any?(acl.grants, & &1.value)
+      end
+    end)
+    |> Enum.map(& &1.id)
+  end
+
+  # posts in groups can have these (eg. `nonfederated`), which `all_visibility_acl_ids/0` leaves out
+  defp dimension_visibility_acl_ids do
+    Bonfire.Boundaries.Presets.expected_dimension_acl_ids()[:visibility]
+    |> Enum.flat_map(fn {_slug, ids} -> MapSet.to_list(ids) end)
+  end
+
   # "Which ACLs does a preset OWN?" and "which preset is this object on?" are different questions, and only the second one is `:preset_acls_match`. Both configs are consulted here because an ACL a preset APPLIES has to be swapped out when the preset changes, even when it is deliberately absent from the matcher, eg. `everyone_may_request` is applied by `public` and `local` but kept out of matching, since `preset_boundary_tuple_from_acl/3` tests `public` first and would otherwise read every local post as public. Reading only the matcher leaves such an ACL stranded on the object across a preset change.
   defp all_visibility_acl_ids do
     preset_acls_match = Bonfire.Common.Config.get!(:preset_acls_match)

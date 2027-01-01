@@ -394,6 +394,9 @@ defmodule Bonfire.Boundaries do
     end
   end
 
+  defp maybe_remove_previous_preset(_creator, object, :current_audience, check_opts),
+    do: Controlleds.remove_audience_acls(object, check_opts)
+
   # `creator` is the object's original creator, only for working out which ACLs the preset gave it. `check_opts` says who is acting (or that the caller has checked already)
   defp maybe_remove_previous_preset(creator, object, [preset], check_opts) do
     maybe_remove_previous_preset(creator, object, preset, check_opts)
