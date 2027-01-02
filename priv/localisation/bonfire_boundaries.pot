@@ -23,88 +23,88 @@ msgstr ""
 msgid "Annotate a video or other content"
 msgstr ""
 
-#: lib/runtime_config.ex:1553
+#: lib/runtime_config.ex:1588
 #, elixir-autogen, elixir-format
 msgid "Any local user can post and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:1382
-#: lib/runtime_config.ex:1538
+#: lib/runtime_config.ex:1417
+#: lib/runtime_config.ex:1573
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr ""
 
-#: lib/runtime_config.ex:1443
+#: lib/runtime_config.ex:1478
 #, elixir-autogen, elixir-format
 msgid "Anyone (including guests) can see and read the group on this instance; not federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1435
+#: lib/runtime_config.ex:1470
 #, elixir-autogen, elixir-format
 msgid "Anyone (including guests) can see and read the group; federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1384
+#: lib/runtime_config.ex:1419
 #, elixir-autogen, elixir-format
 msgid "Anyone (including remote users) can join freely"
 msgstr ""
 
-#: lib/runtime_config.ex:1540
+#: lib/runtime_config.ex:1575
 #, elixir-autogen, elixir-format
 msgid "Anyone (including remote users) can post and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:1484
+#: lib/runtime_config.ex:1519
 #, elixir-autogen, elixir-format
 msgid "Anyone can preview"
 msgstr ""
 
-#: lib/runtime_config.ex:1451
+#: lib/runtime_config.ex:1486
 #, elixir-autogen, elixir-format
 msgid "Anyone can preview (but doesn't federate)"
 msgstr ""
 
-#: lib/runtime_config.ex:1404
+#: lib/runtime_config.ex:1439
 #, elixir-autogen, elixir-format
 msgid "Anyone can request to join; a moderator approves"
 msgstr ""
 
-#: lib/runtime_config.ex:1487
+#: lib/runtime_config.ex:1522
 #, elixir-autogen, elixir-format
 msgid "Anyone can see the group preview. Access to discussions depends on membership, participation rules and each post's audience"
 msgstr ""
 
-#: lib/runtime_config.ex:732
+#: lib/runtime_config.ex:733
 #, elixir-autogen, elixir-format
 msgid "Anyone in the fediverse"
 msgstr ""
 
-#: lib/runtime_config.ex:722
+#: lib/runtime_config.ex:723
 #, elixir-autogen, elixir-format
 msgid "Anyone on the internet"
 msgstr ""
 
-#: lib/runtime_config.ex:1390
+#: lib/runtime_config.ex:1425
 #, elixir-autogen, elixir-format
 msgid "Anyone on this instance can join freely"
 msgstr ""
 
-#: lib/runtime_config.ex:1463
+#: lib/runtime_config.ex:1498
 #, elixir-autogen, elixir-format
 msgid "Anyone on this instance can read with a direct link; not listed; not federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1479
+#: lib/runtime_config.ex:1514
 #, elixir-autogen, elixir-format
 msgid "Anyone on this instance can see and read the group"
 msgstr ""
 
-#: lib/runtime_config.ex:1454
+#: lib/runtime_config.ex:1489
 #, elixir-autogen, elixir-format
 msgid "Anyone, including guests, can see the group preview on this instance. Access to discussions depends on membership, participation rules and each post's audience; not federated"
 msgstr ""
 
-#: lib/runtime_config.ex:683
+#: lib/runtime_config.ex:684
 #, elixir-autogen, elixir-format
 msgid "Archipelago"
 msgstr ""
@@ -255,7 +255,7 @@ msgstr ""
 msgid "Circle"
 msgstr ""
 
-#: lib/runtime_config.ex:1353
+#: lib/runtime_config.ex:1388
 #, elixir-autogen, elixir-format
 msgid "Circles"
 msgstr ""
@@ -265,20 +265,20 @@ msgstr ""
 msgid "Close a thread to further replies"
 msgstr ""
 
-#: lib/runtime_config.ex:1703
+#: lib/runtime_config.ex:1738
 #, elixir-autogen, elixir-format
 msgid "Coming soon"
 msgstr ""
 
-#: lib/runtime_config.ex:686
+#: lib/runtime_config.ex:687
 #, elixir-autogen, elixir-format
 msgid "Coming soon: requires archipelago feature"
 msgstr ""
 
-#: lib/runtime_config.ex:1492
-#: lib/runtime_config.ex:1510
-#: lib/runtime_config.ex:1639
-#: lib/runtime_config.ex:1653
+#: lib/runtime_config.ex:1527
+#: lib/runtime_config.ex:1545
+#: lib/runtime_config.ex:1674
+#: lib/runtime_config.ex:1688
 #, elixir-autogen, elixir-format
 msgid "Coming soon: requires groups federation"
 msgstr ""
@@ -293,7 +293,7 @@ msgstr ""
 msgid "Contribute"
 msgstr ""
 
-#: lib/blocks.ex:844
+#: lib/blocks.ex:931
 #, elixir-autogen, elixir-format
 msgid "Could not change it"
 msgstr ""
@@ -318,7 +318,7 @@ msgstr ""
 msgid "Curate"
 msgstr ""
 
-#: lib/runtime_config.ex:983
+#: lib/runtime_config.ex:984
 #, elixir-autogen, elixir-format
 msgid "Custom boundary"
 msgstr ""
@@ -364,48 +364,48 @@ msgstr ""
 msgid "Enable/disable extensions or features"
 msgstr ""
 
-#: lib/runtime_config.ex:947
+#: lib/runtime_config.ex:948
 #, elixir-autogen, elixir-format
 msgid "Everyone may follow"
 msgstr ""
 
-#: lib/runtime_config.ex:943
+#: lib/runtime_config.ex:944
 #, elixir-autogen, elixir-format
 msgid "Everyone may join"
 msgstr ""
 
-#: lib/runtime_config.ex:825
-#: lib/runtime_config.ex:829
+#: lib/runtime_config.ex:826
+#: lib/runtime_config.ex:830
 #, elixir-autogen, elixir-format
 msgid "Everyone may read"
 msgstr ""
 
-#: lib/runtime_config.ex:963
+#: lib/runtime_config.ex:964
 #, elixir-autogen, elixir-format
 msgid "Everyone may read and react (but not boost or discover)"
 msgstr ""
 
-#: lib/runtime_config.ex:951
+#: lib/runtime_config.ex:952
 #, elixir-autogen, elixir-format
 msgid "Everyone may request (eg. to join)"
 msgstr ""
 
-#: lib/runtime_config.ex:955
+#: lib/runtime_config.ex:956
 #, elixir-autogen, elixir-format
 msgid "Everyone may see and interact (but not read)"
 msgstr ""
 
-#: lib/runtime_config.ex:821
+#: lib/runtime_config.ex:822
 #, elixir-autogen, elixir-format
 msgid "Everyone may see and read"
 msgstr ""
 
-#: lib/runtime_config.ex:967
+#: lib/runtime_config.ex:968
 #, elixir-autogen, elixir-format
 msgid "Everyone may see, read and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:1690
+#: lib/runtime_config.ex:1725
 #, elixir-autogen, elixir-format
 msgid "Everyone on this instance."
 msgstr ""
@@ -430,12 +430,12 @@ msgstr ""
 msgid "Follow a user or thread or whatever"
 msgstr ""
 
-#: lib/runtime_config.ex:1712
+#: lib/runtime_config.ex:1747
 #, elixir-autogen, elixir-format
 msgid "Follows"
 msgstr ""
 
-#: lib/runtime_config.ex:1715
+#: lib/runtime_config.ex:1750
 #, elixir-autogen, elixir-format
 msgid "Follows: people who I follow may read, like, boost and reply."
 msgstr ""
@@ -451,7 +451,7 @@ msgstr ""
 msgid "Ghost"
 msgstr ""
 
-#: lib/runtime_config.ex:1354
+#: lib/runtime_config.ex:1389
 #, elixir-autogen, elixir-format
 msgid "Ghosted"
 msgstr ""
@@ -466,32 +466,32 @@ msgstr ""
 msgid "Grant"
 msgstr ""
 
-#: lib/runtime_config.ex:694
-#: lib/runtime_config.ex:1519
-#: lib/runtime_config.ex:1556
-#: lib/runtime_config.ex:1663
+#: lib/runtime_config.ex:695
+#: lib/runtime_config.ex:1554
+#: lib/runtime_config.ex:1591
+#: lib/runtime_config.ex:1698
 #, elixir-autogen, elixir-format
 msgid "Group members only"
 msgstr ""
 
-#: lib/runtime_config.ex:699
-#: lib/runtime_config.ex:1561
-#: lib/runtime_config.ex:1669
+#: lib/runtime_config.ex:700
+#: lib/runtime_config.ex:1596
+#: lib/runtime_config.ex:1704
 #, elixir-autogen, elixir-format
 msgid "Group moderators only"
 msgstr ""
 
-#: lib/blocks.ex:847
+#: lib/blocks.ex:934
 #, elixir-autogen, elixir-format
 msgid "Hidden"
 msgstr ""
 
-#: lib/block_keywords.ex:149
+#: lib/block_keywords.ex:152
 #, elixir-autogen, elixir-format
 msgid "Hidden by filters"
 msgstr ""
 
-#: lib/runtime_config.ex:1034
+#: lib/runtime_config.ex:1035
 #, elixir-autogen, elixir-format
 msgid "Hidden from everyone (but still readable by link)"
 msgstr ""
@@ -506,27 +506,27 @@ msgstr ""
 msgid "Hide something, reversibly"
 msgstr ""
 
-#: lib/runtime_config.ex:1568
+#: lib/runtime_config.ex:1603
 #, elixir-autogen, elixir-format
 msgid "How visible are posts by default?"
 msgstr ""
 
-#: lib/runtime_config.ex:992
+#: lib/runtime_config.ex:993
 #, elixir-autogen, elixir-format
 msgid "I may administer"
 msgstr ""
 
-#: lib/runtime_config.ex:754
+#: lib/runtime_config.ex:755
 #, elixir-autogen, elixir-format
 msgid "Instance Admins"
 msgstr ""
 
-#: lib/runtime_config.ex:760
+#: lib/runtime_config.ex:761
 #, elixir-autogen, elixir-format
 msgid "Instance Moderators"
 msgstr ""
 
-#: lib/runtime_config.ex:796
+#: lib/runtime_config.ex:797
 #, elixir-autogen, elixir-format
 msgid "Instances and actors I allow to federate with me"
 msgstr ""
@@ -536,7 +536,7 @@ msgstr ""
 msgid "Invite"
 msgstr ""
 
-#: lib/runtime_config.ex:1408
+#: lib/runtime_config.ex:1443
 #, elixir-autogen, elixir-format
 msgid "Invite only"
 msgstr ""
@@ -572,109 +572,109 @@ msgid "Like an object (and notify the author)"
 msgstr ""
 
 #: lib/presets.ex:161
-#: lib/runtime_config.ex:1688
+#: lib/runtime_config.ex:1723
 #, elixir-autogen, elixir-format
 msgid "Local"
 msgstr ""
 
-#: lib/presets.ex:369
-#: lib/presets.ex:401
-#: lib/presets.ex:401
+#: lib/presets.ex:390
+#: lib/presets.ex:422
+#: lib/presets.ex:422
 #, elixir-autogen, elixir-format
 msgid "Local Instance"
 msgstr ""
 
-#: lib/runtime_config.ex:811
+#: lib/runtime_config.ex:812
 #, elixir-autogen, elixir-format
 msgid "Local instance roles & boundaries"
 msgstr ""
 
-#: lib/runtime_config.ex:743
+#: lib/runtime_config.ex:744
 #, elixir-autogen, elixir-format
 msgid "Local instance-only activities"
 msgstr ""
 
-#: lib/runtime_config.ex:738
+#: lib/runtime_config.ex:739
 #, elixir-autogen, elixir-format
 msgid "Local public activities"
 msgstr ""
 
-#: lib/runtime_config.ex:727
+#: lib/runtime_config.ex:728
 #, elixir-autogen, elixir-format
 msgid "Local users"
 msgstr ""
 
-#: lib/runtime_config.ex:1515
+#: lib/runtime_config.ex:1550
 #, elixir-autogen, elixir-format
 msgid "Local users can read with a direct link; not listed"
 msgstr ""
 
-#: lib/runtime_config.ex:1499
+#: lib/runtime_config.ex:1534
 #, elixir-autogen, elixir-format
 msgid "Local users can see the group preview. Access to discussions depends on membership, participation rules and each post's audience"
 msgstr ""
 
-#: lib/runtime_config.ex:916
+#: lib/runtime_config.ex:917
 #, elixir-autogen, elixir-format
 msgid "Local users may contribute"
 msgstr ""
 
-#: lib/runtime_config.ex:926
+#: lib/runtime_config.ex:927
 #, elixir-autogen, elixir-format
 msgid "Local users may contribute, join and ask for more"
 msgstr ""
 
-#: lib/runtime_config.ex:935
+#: lib/runtime_config.ex:936
 #, elixir-autogen, elixir-format
 msgid "Local users may follow"
 msgstr ""
 
-#: lib/runtime_config.ex:939
+#: lib/runtime_config.ex:940
 #, elixir-autogen, elixir-format
 msgid "Local users may join"
 msgstr ""
 
-#: lib/runtime_config.ex:903
+#: lib/runtime_config.ex:904
 #, elixir-autogen, elixir-format
 msgid "Local users may read and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:907
+#: lib/runtime_config.ex:908
 #, elixir-autogen, elixir-format
 msgid "Local users may read, interact and reply"
 msgstr ""
 
-#: lib/runtime_config.ex:911
+#: lib/runtime_config.ex:912
 #, elixir-autogen, elixir-format
 msgid "Local users may read, interact, reply, join and ask for more"
 msgstr ""
 
-#: lib/runtime_config.ex:895
+#: lib/runtime_config.ex:896
 #, elixir-autogen, elixir-format
 msgid "Local users may read, reply and interact (but not boost)"
 msgstr ""
 
-#: lib/runtime_config.ex:931
+#: lib/runtime_config.ex:932
 #, elixir-autogen, elixir-format
 msgid "Local users may see"
 msgstr ""
 
-#: lib/runtime_config.ex:959
+#: lib/runtime_config.ex:960
 #, elixir-autogen, elixir-format
 msgid "Local users may see and interact (but not read)"
 msgstr ""
 
-#: lib/runtime_config.ex:971
+#: lib/runtime_config.ex:972
 #, elixir-autogen, elixir-format
 msgid "Local users may see, read and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:921
+#: lib/runtime_config.ex:922
 #, elixir-autogen, elixir-format
 msgid "Local users may see, read, interact and contribute"
 msgstr ""
 
-#: lib/runtime_config.ex:1691
+#: lib/runtime_config.ex:1726
 #, elixir-autogen, elixir-format
 msgid "Local: everyone on this instance can see, interact, and reply."
 msgstr ""
@@ -684,12 +684,12 @@ msgstr ""
 msgid "Lock"
 msgstr ""
 
-#: lib/blocks.ex:845
+#: lib/blocks.ex:932
 #, elixir-autogen, elixir-format
 msgid "Locked"
 msgstr ""
 
-#: lib/runtime_config.ex:1030
+#: lib/runtime_config.ex:1031
 #, elixir-autogen, elixir-format
 msgid "Locked: nobody may reply"
 msgstr ""
@@ -715,15 +715,16 @@ msgid "Mention a user or object (and notify them)"
 msgstr ""
 
 #: lib/presets.ex:164
-#: lib/presets.ex:370
-#: lib/presets.ex:402
-#: lib/presets.ex:411
-#: lib/runtime_config.ex:1706
+#: lib/presets.ex:346
+#: lib/presets.ex:391
+#: lib/presets.ex:423
+#: lib/presets.ex:432
+#: lib/runtime_config.ex:1741
 #, elixir-autogen, elixir-format
 msgid "Mentions"
 msgstr ""
 
-#: lib/runtime_config.ex:1709
+#: lib/runtime_config.ex:1744
 #, elixir-autogen, elixir-format
 msgid "Mentions: anyone mentioned will be able to see, interact, and reply."
 msgstr ""
@@ -738,7 +739,7 @@ msgstr ""
 msgid "Moderate"
 msgstr ""
 
-#: lib/runtime_config.ex:815
+#: lib/runtime_config.ex:816
 #, elixir-autogen, elixir-format
 msgid "Moderators may manage"
 msgstr ""
@@ -753,42 +754,37 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: lib/runtime_config.ex:1402
+#: lib/runtime_config.ex:1437
 #, elixir-autogen, elixir-format
 msgid "On request"
 msgstr ""
 
-#: lib/runtime_config.ex:1558
+#: lib/runtime_config.ex:1593
 #, elixir-autogen, elixir-format
 msgid "Only group members can post and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:1563
+#: lib/runtime_config.ex:1598
 #, elixir-autogen, elixir-format
 msgid "Only group moderators can post; members can read and react"
 msgstr ""
 
-#: lib/runtime_config.ex:1521
+#: lib/runtime_config.ex:1556
 #, elixir-autogen, elixir-format
 msgid "Only members can see or read the group"
 msgstr ""
 
-#: lib/runtime_config.ex:1410
-#, elixir-autogen, elixir-format
-msgid "Only moderators can add members"
-msgstr ""
-
-#: lib/runtime_config.ex:1708
+#: lib/runtime_config.ex:1743
 #, elixir-autogen, elixir-format
 msgid "Only people you @mention."
 msgstr ""
 
-#: lib/runtime_config.ex:1714
+#: lib/runtime_config.ex:1749
 #, elixir-autogen, elixir-format
 msgid "Only people you follow."
 msgstr ""
 
-#: lib/runtime_config.ex:1720
+#: lib/runtime_config.ex:1755
 #, elixir-autogen, elixir-format
 msgid "Only you."
 msgstr ""
@@ -798,52 +794,52 @@ msgstr ""
 msgid "Participate"
 msgstr ""
 
-#: lib/runtime_config.ex:780
+#: lib/runtime_config.ex:781
 #, elixir-autogen, elixir-format
 msgid "People I am following"
 msgstr ""
 
-#: lib/runtime_config.ex:786
+#: lib/runtime_config.ex:787
 #, elixir-autogen, elixir-format
 msgid "People I am ghosting"
 msgstr ""
 
-#: lib/runtime_config.ex:791
+#: lib/runtime_config.ex:792
 #, elixir-autogen, elixir-format
 msgid "People I am silencing"
 msgstr ""
 
-#: lib/runtime_config.ex:1013
+#: lib/runtime_config.ex:1014
 #, elixir-autogen, elixir-format
 msgid "People I ghosted cannot see me"
 msgstr ""
 
-#: lib/runtime_config.ex:1018
+#: lib/runtime_config.ex:1019
 #, elixir-autogen, elixir-format
 msgid "People I silenced aren't discoverable by me"
 msgstr ""
 
-#: lib/runtime_config.ex:1006
+#: lib/runtime_config.ex:1007
 #, elixir-autogen, elixir-format
 msgid "People must request to follow"
 msgstr ""
 
-#: lib/runtime_config.ex:801
+#: lib/runtime_config.ex:802
 #, elixir-autogen, elixir-format
 msgid "People silencing me"
 msgstr ""
 
-#: lib/runtime_config.ex:975
+#: lib/runtime_config.ex:976
 #, elixir-autogen, elixir-format
 msgid "People who I follow may read, interact, and reply"
 msgstr ""
 
-#: lib/runtime_config.ex:774
+#: lib/runtime_config.ex:775
 #, elixir-autogen, elixir-format
 msgid "People who follow me"
 msgstr ""
 
-#: lib/runtime_config.ex:1023
+#: lib/runtime_config.ex:1024
 #, elixir-autogen, elixir-format
 msgid "People who silenced me cannot discover me"
 msgstr ""
@@ -858,144 +854,144 @@ msgstr ""
 msgid "Pin something to highlight it"
 msgstr ""
 
-#: lib/runtime_config.ex:1609
+#: lib/runtime_config.ex:1644
 #, elixir-autogen, elixir-format
 msgid "Post appears in feeds but full content is members-only; not federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1644
+#: lib/runtime_config.ex:1679
 #, elixir-autogen, elixir-format
 msgid "Post appears in local feeds but full content is members-only"
 msgstr ""
 
-#: lib/runtime_config.ex:1636
+#: lib/runtime_config.ex:1671
 #, elixir-autogen, elixir-format
 msgid "Post appears in public feeds but full content is members-only"
 msgstr ""
 
-#: lib/runtime_config.ex:1665
+#: lib/runtime_config.ex:1700
 #, elixir-autogen, elixir-format
 msgid "Posts only visible to group members"
 msgstr ""
 
-#: lib/runtime_config.ex:1671
+#: lib/runtime_config.ex:1706
 #, elixir-autogen, elixir-format
 msgid "Posts only visible to group moderators"
 msgstr ""
 
-#: lib/runtime_config.ex:1594
+#: lib/runtime_config.ex:1629
 #, elixir-autogen, elixir-format
 msgid "Posts visible to anyone including guests and remote users; federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1602
+#: lib/runtime_config.ex:1637
 #, elixir-autogen, elixir-format
 msgid "Posts visible to anyone on this instance including guests; not federated"
 msgstr ""
 
-#: lib/runtime_config.ex:1630
+#: lib/runtime_config.ex:1665
 #, elixir-autogen, elixir-format
 msgid "Posts visible to logged-in users on this instance"
 msgstr ""
 
-#: lib/runtime_config.ex:1570
+#: lib/runtime_config.ex:1605
 #, elixir-autogen, elixir-format
 msgid "Pre-fills the boundary selector when posting in the group. Authors can still change it. Affects future posts only."
 msgstr ""
 
-#: lib/runtime_config.ex:1642
+#: lib/runtime_config.ex:1677
 #, elixir-autogen, elixir-format
 msgid "Preview (local)"
 msgstr ""
 
-#: lib/runtime_config.ex:1606
-#: lib/runtime_config.ex:1634
+#: lib/runtime_config.ex:1641
+#: lib/runtime_config.ex:1669
 #, elixir-autogen, elixir-format
 msgid "Preview (public)"
 msgstr ""
 
 #: lib/presets.ex:167
-#: lib/presets.ex:424
-#: lib/runtime_config.ex:1718
+#: lib/presets.ex:461
+#: lib/runtime_config.ex:1753
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr ""
 
-#: lib/runtime_config.ex:1721
+#: lib/runtime_config.ex:1756
 #, elixir-autogen, elixir-format
 msgid "Private: only visible to the creator and/or caretaker."
 msgstr ""
 
 #: lib/presets.ex:158
-#: lib/presets.ex:367
-#: lib/presets.ex:400
-#: lib/presets.ex:400
-#: lib/runtime_config.ex:678
-#: lib/runtime_config.ex:1440
-#: lib/runtime_config.ex:1599
-#: lib/runtime_config.ex:1679
+#: lib/presets.ex:388
+#: lib/presets.ex:421
+#: lib/presets.ex:421
+#: lib/runtime_config.ex:679
+#: lib/runtime_config.ex:1475
+#: lib/runtime_config.ex:1634
+#: lib/runtime_config.ex:1714
 #, elixir-autogen, elixir-format
 msgid "Public"
 msgstr ""
 
-#: lib/runtime_config.ex:673
-#: lib/runtime_config.ex:1433
-#: lib/runtime_config.ex:1591
+#: lib/runtime_config.ex:674
+#: lib/runtime_config.ex:1468
+#: lib/runtime_config.ex:1626
 #, elixir-autogen, elixir-format
 msgid "Public (federated)"
 msgstr ""
 
-#: lib/runtime_config.ex:1698
+#: lib/runtime_config.ex:1733
 #, elixir-autogen, elixir-format
 msgid "Public, but not promoted."
 msgstr ""
 
-#: lib/runtime_config.ex:1460
+#: lib/runtime_config.ex:1495
 #, elixir-autogen, elixir-format
 msgid "Public, unlisted"
 msgstr ""
 
-#: lib/runtime_config.ex:1683
+#: lib/runtime_config.ex:1718
 #, elixir-autogen, elixir-format
 msgid "Public: visible to everyone. People on the fediverse can see, interact, and reply."
 msgstr ""
 
-#: lib/runtime_config.ex:834
+#: lib/runtime_config.ex:835
 #, elixir-autogen, elixir-format
 msgid "Publicly discoverable and readable"
 msgstr ""
 
-#: lib/runtime_config.ex:838
+#: lib/runtime_config.ex:839
 #, elixir-autogen, elixir-format
 msgid "Publicly discoverable and readable, and may request more access"
 msgstr ""
 
-#: lib/runtime_config.ex:843
+#: lib/runtime_config.ex:844
 #, elixir-autogen, elixir-format
 msgid "Publicly discoverable, contents may be hidden"
 msgstr ""
 
-#: lib/runtime_config.ex:847
+#: lib/runtime_config.ex:848
 #, elixir-autogen, elixir-format
 msgid "Publicly discoverable, contents may be hidden, and may request more access"
 msgstr ""
 
-#: lib/runtime_config.ex:857
+#: lib/runtime_config.ex:858
 #, elixir-autogen, elixir-format
 msgid "Publicly readable (but not necessarily discoverable), and may request more access"
 msgstr ""
 
-#: lib/runtime_config.ex:852
+#: lib/runtime_config.ex:853
 #, elixir-autogen, elixir-format
 msgid "Publicly readable, but not necessarily discoverable"
 msgstr ""
 
-#: lib/runtime_config.ex:1696
+#: lib/runtime_config.ex:1731
 #, elixir-autogen, elixir-format
 msgid "Quiet public"
 msgstr ""
 
-#: lib/runtime_config.ex:1700
+#: lib/runtime_config.ex:1735
 #, elixir-autogen, elixir-format
 msgid "Quiet public: anyone can read it, and it may reach your followers, but it stays out of discovery feeds and search."
 msgstr ""
@@ -1021,22 +1017,22 @@ msgstr ""
 msgid "Read"
 msgstr ""
 
-#: lib/runtime_config.ex:1659
+#: lib/runtime_config.ex:1694
 #, elixir-autogen, elixir-format
 msgid "Readable via direct link for local users, not in feeds, no boosting"
 msgstr ""
 
-#: lib/runtime_config.ex:1616
+#: lib/runtime_config.ex:1651
 #, elixir-autogen, elixir-format
 msgid "Readable via direct link on this instance, not in feeds, no boosting"
 msgstr ""
 
-#: lib/runtime_config.ex:1650
+#: lib/runtime_config.ex:1685
 #, elixir-autogen, elixir-format
 msgid "Readable via direct link, not in feeds, no boosting"
 msgstr ""
 
-#: lib/runtime_config.ex:1507
+#: lib/runtime_config.ex:1542
 #, elixir-autogen, elixir-format
 msgid "Readable with a direct link, not shown in listings"
 msgstr ""
@@ -1046,42 +1042,42 @@ msgstr ""
 msgid "Readable/visible (if you can see or have a direct link)"
 msgstr ""
 
-#: lib/runtime_config.ex:876
+#: lib/runtime_config.ex:877
 #, elixir-autogen, elixir-format
 msgid "Remote actors may contribute"
 msgstr ""
 
-#: lib/runtime_config.ex:886
+#: lib/runtime_config.ex:887
 #, elixir-autogen, elixir-format
 msgid "Remote actors may contribute, join and ask for more"
 msgstr ""
 
-#: lib/runtime_config.ex:862
+#: lib/runtime_config.ex:863
 #, elixir-autogen, elixir-format
 msgid "Remote actors may read and interact"
 msgstr ""
 
-#: lib/runtime_config.ex:866
+#: lib/runtime_config.ex:867
 #, elixir-autogen, elixir-format
 msgid "Remote actors may read, interact and reply"
 msgstr ""
 
-#: lib/runtime_config.ex:871
+#: lib/runtime_config.ex:872
 #, elixir-autogen, elixir-format
 msgid "Remote actors may read, interact, reply, follow, join and ask for more"
 msgstr ""
 
-#: lib/runtime_config.ex:899
+#: lib/runtime_config.ex:900
 #, elixir-autogen, elixir-format
 msgid "Remote actors may read, reply and interact (but not boost)"
 msgstr ""
 
-#: lib/runtime_config.ex:881
+#: lib/runtime_config.ex:882
 #, elixir-autogen, elixir-format
 msgid "Remote actors may see, read, interact and contribute"
 msgstr ""
 
-#: lib/runtime_config.ex:748
+#: lib/runtime_config.ex:749
 #, elixir-autogen, elixir-format
 msgid "Remote public activities"
 msgstr ""
@@ -1147,7 +1143,7 @@ msgstr ""
 msgid "Silence"
 msgstr ""
 
-#: lib/runtime_config.ex:1355
+#: lib/runtime_config.ex:1390
 #, elixir-autogen, elixir-format
 msgid "Silenced"
 msgstr ""
@@ -1167,7 +1163,7 @@ msgstr ""
 msgid "Stop someone from seeing"
 msgstr ""
 
-#: lib/runtime_config.ex:766
+#: lib/runtime_config.ex:767
 #, elixir-autogen, elixir-format
 msgid "Suggested Profiles"
 msgstr ""
@@ -1182,7 +1178,7 @@ msgstr ""
 msgid "Tag a user or object, or publish in a topic"
 msgstr ""
 
-#: lib/runtime_config.ex:1039
+#: lib/runtime_config.ex:1047
 #, elixir-autogen, elixir-format
 msgid "Things I hid"
 msgstr ""
@@ -1192,89 +1188,89 @@ msgstr ""
 msgid "Toggle"
 msgstr ""
 
-#: lib/blocks.ex:848
+#: lib/blocks.ex:935
 #, elixir-autogen, elixir-format
 msgid "Unhidden"
 msgstr ""
 
-#: lib/presets.ex:368
+#: lib/presets.ex:389
 #: lib/runtime_config.ex:417
-#: lib/runtime_config.ex:1505
+#: lib/runtime_config.ex:1540
 #, elixir-autogen, elixir-format
 msgid "Unlisted"
 msgstr ""
 
-#: lib/runtime_config.ex:1656
+#: lib/runtime_config.ex:1691
 #, elixir-autogen, elixir-format
 msgid "Unlisted (local)"
 msgstr ""
 
-#: lib/runtime_config.ex:1613
 #: lib/runtime_config.ex:1648
+#: lib/runtime_config.ex:1683
 #, elixir-autogen, elixir-format
 msgid "Unlisted (public)"
 msgstr ""
 
-#: lib/runtime_config.ex:1513
+#: lib/runtime_config.ex:1548
 #, elixir-autogen, elixir-format
 msgid "Unlisted, for users of this instance"
 msgstr ""
 
-#: lib/blocks.ex:846
+#: lib/blocks.ex:933
 #, elixir-autogen, elixir-format
 msgid "Unlocked"
 msgstr ""
 
-#: lib/runtime_config.ex:689
-#: lib/runtime_config.ex:1388
-#: lib/runtime_config.ex:1477
-#: lib/runtime_config.ex:1551
-#: lib/runtime_config.ex:1628
+#: lib/runtime_config.ex:690
+#: lib/runtime_config.ex:1423
+#: lib/runtime_config.ex:1512
+#: lib/runtime_config.ex:1586
+#: lib/runtime_config.ex:1663
 #, elixir-autogen, elixir-format
 msgid "Users of this instance"
 msgstr ""
 
-#: lib/runtime_config.ex:1496
+#: lib/runtime_config.ex:1531
 #, elixir-autogen, elixir-format
 msgid "Users of this instance can preview"
 msgstr ""
 
-#: lib/runtime_config.ex:679
+#: lib/runtime_config.ex:680
 #, elixir-autogen, elixir-format
 msgid "Visible on this instance but not sent to the wider fediverse"
 msgstr ""
 
-#: lib/runtime_config.ex:695
+#: lib/runtime_config.ex:696
 #, elixir-autogen, elixir-format
 msgid "Visible only to group members"
 msgstr ""
 
-#: lib/runtime_config.ex:700
+#: lib/runtime_config.ex:701
 #, elixir-autogen, elixir-format
 msgid "Visible only to group moderators"
 msgstr ""
 
-#: lib/runtime_config.ex:690
+#: lib/runtime_config.ex:691
 #, elixir-autogen, elixir-format
 msgid "Visible only to users on this instance"
 msgstr ""
 
-#: lib/runtime_config.ex:674
+#: lib/runtime_config.ex:675
 #, elixir-autogen, elixir-format
 msgid "Visible to everyone including the wider fediverse"
 msgstr ""
 
-#: lib/runtime_config.ex:1681
+#: lib/runtime_config.ex:1716
 #, elixir-autogen, elixir-format
 msgid "Visible to everyone."
 msgstr ""
 
-#: lib/runtime_config.ex:891
+#: lib/runtime_config.ex:892
 #, elixir-autogen, elixir-format
 msgid "Visible to local users"
 msgstr ""
 
-#: lib/runtime_config.ex:684
+#: lib/runtime_config.ex:685
 #, elixir-autogen, elixir-format
 msgid "Visible to users on trusted linked instances"
 msgstr ""
@@ -1289,17 +1285,47 @@ msgstr ""
 msgid "Vote on something"
 msgstr ""
 
-#: lib/runtime_config.ex:1366
+#: lib/runtime_config.ex:1401
 #, elixir-autogen, elixir-format
 msgid "Who can join?"
 msgstr ""
 
-#: lib/runtime_config.ex:1527
+#: lib/runtime_config.ex:1562
 #, elixir-autogen, elixir-format
 msgid "Who can post and interact?"
 msgstr ""
 
-#: lib/runtime_config.ex:1416
+#: lib/runtime_config.ex:1451
 #, elixir-autogen, elixir-format
 msgid "Who can see the group?"
+msgstr ""
+
+#: lib/runtime_config.ex:1041
+#, elixir-autogen, elixir-format
+msgid "Local users may quote"
+msgstr ""
+
+#: lib/runtime_config.ex:1053
+#, elixir-autogen, elixir-format
+msgid "My followers may quote"
+msgstr ""
+
+#: lib/runtime_config.ex:1058
+#, elixir-autogen, elixir-format
+msgid "My followers-only posts"
+msgstr ""
+
+#: lib/runtime_config.ex:1445
+#, elixir-autogen, elixir-format
+msgid "Only people who are invited can join"
+msgstr ""
+
+#: lib/blocks.ex:409
+#, elixir-autogen, elixir-format
+msgid "to block on behalf of a group: only someone who moderates the group may"
+msgstr ""
+
+#: lib/blocks.ex:1964
+#, elixir-autogen, elixir-format
+msgid "to undo someone else's block: only the person who blocked may"
 msgstr ""
