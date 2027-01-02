@@ -2,7 +2,9 @@ defmodule Bonfire.Boundaries.API.GraphQLTest do
   use Bonfire.Boundaries.DataCase, async: true
 
   alias Bonfire.API.GraphQL.Schema
+  alias Bonfire.Boundaries.Acls
   alias Bonfire.Boundaries.Circles
+  alias Bonfire.Social.Graph.Follows
 
   import Bonfire.Me.Fake
 
@@ -25,9 +27,17 @@ defmodule Bonfire.Boundaries.API.GraphQLTest do
       options {
         id
         label
+        description
         custom
+        slug
       }
     }
+  }
+  """
+
+  @create_post_mutation """
+  mutation($content: PostContentInput!, $boundary: String) {
+    create_post(post_content: $content, boundary: $boundary) { id }
   }
   """
 
@@ -94,6 +104,87 @@ defmodule Bonfire.Boundaries.API.GraphQLTest do
     assert "local" in ids
     assert "mentions" in ids
     assert Enum.all?(options, &(&1["custom"] == false))
+  end
+
+  test "post boundaries options gives a guest only the presets, each with its slug" do
+    {:ok, result} = Absinthe.run(@post_options_query, Schema)
+
+    options = get_in(result, [:data, "boundaries", "options"])
+    assert Enum.map(options, & &1["id"]) == ["public", "local", "mentions"]
+    assert Enum.all?(options, &(&1["slug"] == &1["id"]))
+  end
+
+  test "post boundaries options has the user's own Follows audience once, by its real id" do
+    me = fake_user!()
+
+    assert [%{"id" => id} = follows] = Enum.filter(post_options(me), &(&1["slug"] == "follows"))
+
+    assert %{"label" => "Follows", "description" => "Only people you follow.", "custom" => true} =
+             follows
+
+    [acl] =
+      Bonfire.Boundaries.find_caretaker_stereotypes(
+        me,
+        [Acls.get_id!(:followed_may_reply)],
+        Bonfire.Data.AccessControl.Acl
+      )
+
+    assert id == acl.id
+
+    refute id in Enum.map(post_options(fake_user!()), & &1["id"]),
+           "another user has their own, not this one"
+  end
+
+  test "post boundaries options has the user's custom boundaries, and not the ACLs the system manages" do
+    me = fake_user!()
+    {:ok, acl} = Acls.create(%{named: %{name: "pandora"}}, current_user: me)
+
+    personal = Enum.filter(post_options(me), & &1["custom"])
+
+    assert Enum.sort(Enum.map(personal, & &1["label"])) == ["Follows", "pandora"]
+
+    assert %{"id" => id, "slug" => nil} = Enum.find(personal, &(&1["label"] == "pandora"))
+    assert id == acl.id
+  end
+
+  test "a post made with the Follows audience is for the people its author follows" do
+    [me, followed, follower, stranger] = for _ <- 1..4, do: fake_user!()
+    {:ok, _} = Follows.follow(me, followed)
+    {:ok, _} = Follows.follow(follower, me)
+
+    %{"id" => follows_id} = Enum.find(post_options(me), &(&1["slug"] == "follows"))
+
+    {:ok, result} =
+      Absinthe.run(@create_post_mutation, Schema,
+        variables: %{
+          "content" => %{"html_body" => "for the people I follow"},
+          "boundary" => follows_id
+        },
+        context: Schema.context(%{current_user: me})
+      )
+
+    refute result[:errors]
+    post_id = get_in(result, [:data, "create_post", "id"])
+
+    assert {:ok, _} = Bonfire.Posts.read(post_id, current_user: me)
+    assert {:ok, _} = Bonfire.Posts.read(post_id, current_user: followed)
+
+    for {who, user} <- [
+          {"a follower the author doesn't follow", follower},
+          {"a stranger", stranger},
+          {"a guest", nil}
+        ] do
+      refute match?({:ok, _}, Bonfire.Posts.read(post_id, current_user: user)),
+             "#{who} can't read it"
+    end
+  end
+
+  defp post_options(user) do
+    {:ok, result} =
+      Absinthe.run(@post_options_query, Schema, context: Schema.context(%{current_user: user}))
+
+    refute result[:errors]
+    get_in(result, [:data, "boundaries", "options"])
   end
 
   test "returns group presets from runtime config" do

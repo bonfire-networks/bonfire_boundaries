@@ -13,8 +13,10 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
     import Untangle
 
     alias Bonfire.API.GraphQL
-    alias Bonfire.Boundaries.Circles
+    alias Bonfire.Boundaries.Acls
     alias Bonfire.Boundaries.Blocks
+    alias Bonfire.Boundaries.Circles
+    alias Bonfire.Boundaries.Presets
 
     @desc "A circle (group of users) for organizing boundaries"
     object :circle do
@@ -146,13 +148,18 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
       field(:exclude_built_ins, :boolean)
     end
 
-    @desc "A selectable post audience: a built-in preset (public/local/mentions/follows) or one of the current user's custom ACLs. The `id` can be passed as `createPost(boundary:)`."
+    @desc "A selectable post audience: a built-in preset (public/local/mentions), the current user's Follows audience, or one of their custom ACLs. The `id` can be passed as `createPost(boundary:)`."
     object :boundary_option do
       field(:id, non_null(:string))
       field(:label, :string)
       field(:description, :string)
       field(:icon, :string)
+
+      @desc "Whether the `id` is that of one of the current user's ACLs, rather than a preset's name."
       field(:custom, :boolean)
+
+      @desc "A name for the audience that is the same for every user and in every language: public, local, mentions or follows. Null for the boundaries a user made. Pass the `id`, not this, as `createPost(boundary:)`."
+      field(:slug, :string)
     end
 
     object :boundaries_queries do
@@ -382,47 +389,54 @@ if Application.compile_env(:bonfire_api_graphql, :modularity) != :disabled and
     end
 
     defp boundary_options(_parent, _args, info) do
-      user = GraphQL.current_user(info)
-
-      preset_order = Bonfire.Boundaries.Presets.preset_order()
-
       presets =
-        for slug <- preset_order, meta = Bonfire.Boundaries.Presets.for_preset(slug) do
-          %{
-            id: slug,
-            label: e(meta, :label, slug),
-            description: e(meta, :description, nil),
-            icon: e(meta, :icon, nil),
-            custom: false
-          }
+        for slug <- Presets.preset_order(), meta = Presets.for_preset(slug) do
+          preset_option(slug, slug, meta)
         end
 
-      customs =
-        if user do
-          # list_my already excludes built-in stereotyped ACLs; keep any named one
-          Bonfire.Boundaries.Acls.list_my(user, preload: [:named, :extra_info])
-          |> Enum.flat_map(fn acl ->
-            name = e(acl, :named, :name, nil) || e(acl, :stereotyped, :named, :name, nil)
+      {:ok, presets ++ my_acl_options(GraphQL.current_user(info))}
+    end
 
-            if is_binary(name) and name != "" do
-              [
-                %{
-                  id: id(acl),
-                  label: name,
-                  description: e(acl, :extra_info, :summary, nil),
-                  icon: nil,
-                  custom: true
-                }
-              ]
-            else
-              []
-            end
-          end)
-        else
-          []
-        end
+    defp my_acl_options(nil), do: []
 
-      {:ok, presets ++ customs}
+    defp my_acl_options(user) do
+      # the same exclusions as the web's audience picker, so the ACLs the system manages (eg. for blocks) aren't offered
+      opts = Acls.opts_for_list() ++ [preload: [:named, :extra_info]]
+      follows_id = Acls.get_id!(:followed_may_reply)
+
+      for acl <- Acls.list_my(user, opts),
+          option = acl_option(acl, e(acl, :stereotyped, :stereotype_id, nil) == follows_id),
+          do: option
+    end
+
+    # each user has an ACL of their own for the people they follow: the `follows` preset only has a name and description, and grants nothing
+    defp acl_option(acl, true),
+      do: %{preset_option(id(acl), "follows", Presets.for_preset("follows")) | custom: true}
+
+    defp acl_option(acl, false) do
+      name = e(acl, :named, :name, nil) || e(acl, :stereotyped, :named, :name, nil)
+
+      if is_binary(name) and name != "" do
+        %{
+          id: id(acl),
+          label: name,
+          description: e(acl, :extra_info, :summary, nil),
+          icon: nil,
+          custom: true,
+          slug: nil
+        }
+      end
+    end
+
+    defp preset_option(id, slug, meta) do
+      %{
+        id: id,
+        label: e(meta, :label, slug),
+        description: e(meta, :description, nil),
+        icon: e(meta, :icon, nil),
+        custom: false,
+        slug: slug
+      }
     end
 
     defp get_circle(_parent, %{id: id}, info) do
